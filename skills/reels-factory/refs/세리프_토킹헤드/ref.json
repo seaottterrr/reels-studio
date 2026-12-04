@@ -1,0 +1,17 @@
+{
+ "name": "세리프_토킹헤드",
+ "source": "https://www.instagram.com/reel/Dfw2zACprkV/ (lazyscaler, 60초, 1.3K 좋아요·823 댓글, 2026-12)",
+ "measured": {"duration": 60, "shot_mean": null, "hook_len": 3, "approx": true, "cuts": "거의 원테이크 토킹헤드(점프컷만)"},
+ "style": {
+  "format": "따뜻한 조명 책장 앞 토킹헤드. 위에 주제 제목(세리프 2줄)이 고정, 가운데 아래에 말하는 단어 1~3개씩 세리프 자막",
+  "title": {"position_y": 230, "size": 78, "font_feel": "얇은 세리프(Didot/Playfair 느낌) → 우리 키: serif 또는 museum", "color": "#F5EFE6", "lines": 2, "note": "주제가 바뀔 때만 바뀜 (예: 'my strategy for 1,000' → 'my whole journey to 50,000')"},
+  "main_caption": {"position_y": 1300, "size": 70, "font_feel": "같은 세리프", "colors": ["#FFFFFF"], "stroke": "없음, 약한 그림자", "effect": "단어 묶음이 말과 함께 바로 바뀜(1~3단어)", "case": "소문자"},
+  "inserts": "말한 내용 증거(조회수 썸네일 3~4장, 그래프 캡처)를 위쪽 1/3에 작게 띄움, 2~3초",
+  "tone": "1인칭 기록형('~까지 가는 과정을 다 기록 중')",
+  "cta": "캡션에서 '댓글로 ○○ 남기면 자료 보내줌'",
+  "grade": "따뜻한 실내, 어두운 배경 + 램프 포인트",
+  "rules_fit": "글씨체 1종(세리프)이라 기본 원칙과 맞음"
+ },
+ "content": "말하는 영상(본인 얼굴)이 필요 → reels-kit 으로 편집하거나, 풍경 클립 위에 세리프 제목+단어 자막만 빌려 쓰기",
+ "_note": "브라우저 화면 몇 장면 보고 채운 형식 메모. 원본 mp4 없음 → 수치는 대략. 문장·음악·디자인 복제 금지, 형식만."
+}

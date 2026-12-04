@@ -1,0 +1,19 @@
+{
+ "name": "효과카운트다운",
+ "source": "https://www.instagram.com/reel/Def_oOUzJeS/ (tenfoldmarc, 29초, 3.3K 좋아요·8.3K 댓글, 2026-10-14)",
+ "measured": {"duration": 29, "items": 17, "item_len": 1.5, "hook_len": 2, "approx": true},
+ "style": {
+  "format": "토킹헤드 위에 'N가지 ○○' 목록을 1.5초마다 넘김. 항목마다 그 효과를 실제로 보여 줌",
+  "title": {"position_y": 150, "line1": "노랑 굵은 둥근 고딕 #F3E27A size≈80 ('17 video effects')", "line2": "흰 같은 글씨 size≈52", "note": "끝까지 고정"},
+  "counter": {"position_y": 1180, "text": "04/17 작은 흰 숫자 + 아래 노랑 굵은 항목 이름 size≈90"},
+  "effects_shown": "프레임 축소 카드, 제목 벽(여러 카드 흩뿌림), UI 패널 겹치며 뒤로 빠지기, 버티고 줌 등",
+  "end": "자막 'that ○○ can create' 흰 굵은 고딕 → 프로필 카드 + 댓글 키워드 CTA",
+  "tone": "빠르고 정보형",
+  "cta": "댓글 키워드 → DM 링크 (팔로우 유도)",
+  "grade": "보정 거의 없음, 실내",
+  "rules_fit": "글씨체 1종이라 맞음. 다만 효과를 계속 쓰는 형식이라 '자동 줌 금지·안 만진 구간' 원칙과 충돌 → 쓸 때는 효과를 항목 시연용으로만, 매 컷 줌은 금지"
+ },
+ "content": "여행판으로 바꾸면 'N가지 ○○'(두바이에서 공짜인 것 7곳 등) 목록 + 카운터 01/07 + 항목 이름. 장면 1.5~2초",
+ "render_hint": {"titles": "첫 컷부터 끝까지 bold 노랑 제목 2줄", "main": "항목마다 'NN/총' 작은 줄 + 이름 큰 줄, y 1180", "cuts": "항목당 1컷 1.5~2초"},
+ "_note": "브라우저로 몇 장면 보고 채운 형식 메모. 원본 mp4 없음. 문장·디자인 복제 금지, 형식만."
+}

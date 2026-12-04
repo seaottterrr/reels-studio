@@ -1,0 +1,41 @@
+{
+ "name": "안티슬롭_토킹헤드",
+ "source": "https://www.instagram.com/reel/DgOCb03Aplf/ (millee.md, '5 ways to unslop your AI video edits', 댓글 147)",
+ "_note": "인스타 화면을 몇 장면 보고 채운 형식 메모. 원본 mp4 없음 → measured 는 대략값. 문장·음악·디자인 그대로 복제 금지, 형식만.",
+ "measured": {
+  "duration": 78.6,
+  "approx": true
+ },
+ "style": {
+  "format": "정면 토킹헤드(핸드마이크, 어두운 방) + 숫자 리스트 5개. 번호 제목이 상단 고정, 예시 그래픽이 필요할 때만 위쪽 절반에 분할 화면",
+  "headline": {
+   "text_pattern": "'n. 규칙 이름' 한 줄",
+   "position_y": "상단 ~230",
+   "font_feel": "깔끔한 고딕 세미볼드",
+   "colors": [
+    "#FFFFFF"
+   ],
+   "stroke": "없음, 옅은 그림자"
+  },
+  "main_caption": {
+   "mode": "단어 1~3개씩 끊어 보여주는 말자막",
+   "position_y": "얼굴 아래 가슴 높이 ~1150",
+   "size": "크게, 굵은 고딕",
+   "colors": [
+    "#FFFFFF"
+   ],
+   "stroke": "없음, 그림자만",
+   "effect": "효과 없이 바로 바뀜"
+  },
+  "broll": "예시가 필요할 때만 상단 절반을 흰 카드/차트/타임라인 그래픽으로 채우는 위아래 분할",
+  "tone": "직설적 팁 공유, 빠른 말, 군더더기 없음",
+  "ending": "'댓글에 MOTION' → 편집 스킬 DM 공유"
+ },
+ "anti_slop_rules": {
+  "1_one_font_style": "글씨체는 한 가지 스타일만. 여러 폰트 섞지 않기",
+  "2_no_gradients": "그래픽에 그라데이션 배경 대신 단색/흰 카드",
+  "3_no_camera_filters": "과한 필터 대신 조명으로 해결",
+  "4_no_auto_tracking": "자동 줌·트래킹 남발 금지, 그냥 멈춰 있는 화면도 괜찮음",
+  "5_leave_parts_unedited": "전부 편집하지 말고 일부 구간은 손대지 않고 둠"
+ }
+}

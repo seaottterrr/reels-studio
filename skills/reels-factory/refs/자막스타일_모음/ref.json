@@ -1,0 +1,23 @@
+{
+ "name": "자막스타일_모음",
+ "source": "인스타 검색(자막스타일·캡컷 자막·감성 자막·자막 폰트·릴스 자막), 2026-12-04 브라우저로만 확인. 문장·디자인 복제 금지, 형식만.",
+ "refs": [
+  {"url": "https://www.instagram.com/p/Df9Hw3RBOK3/", "who": "littlepicky.ours (982 좋아요)", "style": "폰트별 쓰는 법 9가지: 세로로 긴 폰트(느좋체) 3줄 쌓기 + 작은 'EP.1' 노란 라벨, 프리텐다드 얇은 아웃라인(핀터 감성), 자막 뒤 작은 박스, 두 줄 큰 썸네일 제목, 동글 손글씨, 손글씨는 획을 살짝 두껍게, 짧은 제목 포인트, 명조+글로우 몽글한 제목, 한글 위에 Instrument Serif 영문 한 줄"},
+  {"url": "https://www.instagram.com/p/DgXP6CDBZYb/", "who": "y._.creammm", "style": "화려한 캡컷 템플릿 금지. 메인 자막은 가독성 좋은 고딕/바탕, 테두리·그림자는 살짝, 흰 박스 위 검은 글씨 한 줄. 꾸밈은 포인트 한마디에만"},
+  {"url": "https://www.instagram.com/p/DeQS-KzpiKR/", "who": "ggamang.zip", "style": "같은 폰트도 설정값(획 두께, 테두리, 그림자, 배경 박스)에 따라 느낌이 다름을 VS로 비교"},
+  {"url": "https://www.instagram.com/p/DaMv8Y3xCTy/", "who": "vllo_official", "style": "랜덤한 자막 배치 + 시간차 등장"},
+  {"url": "https://www.instagram.com/p/Dd0pwatsGgH/", "who": "nangman_seok_", "style": "사람/물체가 지나갈 때 글자가 스르륵 나타나는 자막 (마스크 리빌)"},
+  {"url": "https://www.instagram.com/p/Dgd2Y1SP6_N/", "who": "reels_magicstudio (1,078 좋아요)", "style": "피사체 뒤로 글자가 둥글게 돌아가는 자막 (배경 제거 후 레이어)"},
+  {"url": "https://www.instagram.com/p/DcoGvZSMBpt/", "who": "2jongmu (12.8만 좋아요)", "style": "하늘 넓게, 담담한 한 줄 + 영어 한 줄 번역. 문장 위주 감성 풍경"},
+  {"url": "https://www.instagram.com/p/DbGawYYzGyj/", "who": "samsam.archive (2.9만 좋아요)", "style": "영감노트: 마음에 와닿는 문장을 하나씩 보여주는 문장 수집 릴스"},
+  {"url": "https://www.instagram.com/p/DcbJxdKhbCv/", "who": "finchv.page", "style": "흔들릴 때 꺼내 볼 문장을 손글씨로 한 문장씩 옮겨 쓰기"},
+  {"url": "https://www.instagram.com/p/DchQ4_-zntN/", "who": "jigummmmm", "style": "캡컷 폰트 10종: 코트라 손글씨, 동글, 구기, 디필레이아, 교보손글씨 + 유료 몇 종"}
+ ],
+ "rules_for_us": [
+  "AI 티 안 나게: 한 영상 글씨체 1~2종, 기본은 흰 글씨 + 아주 얇은 그림자, 테두리 두꺼운 캡컷 템플릿 금지",
+  "강조는 한 문장에 한 군데만 (박스·색·크기 중 하나)",
+  "감성 영상은 한글 한 줄 + 작은 영문 이탤릭 한 줄 (inst_i)",
+  "문장노트: 크림 종이나 어두운 하늘 위 명조/손글씨 2줄, 마침표로 끝"
+ ],
+ "fonts_added": "presets.json fonts: melody gamja poor yeonsung kirang dokdo songmyung myeongjo myeongjo_b diphylleia grandiflora dongle jua dodum inst inst_i gugi stylish hahmlet caveat (전부 Google Fonts OFL)"
+}

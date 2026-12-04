@@ -1,0 +1,38 @@
+{
+ "source": "https://www.instagram.com/reel/DdENHwwo5vq/ (thesweetliferetreat)",
+ "measured": {
+  "duration": 6.3,
+  "shot_count": 1,
+  "hook_len": 6.3,
+  "approx": true
+ },
+ "style": {
+  "format": "컷 없는 경치 고정샷 1개 위에 문장이 한 단어씩 아래로 쌓임. 마지막 줄에서 반전(속담 비틀기)",
+  "main_caption": {
+   "position_y": "360~1500 세로 가운데 정렬",
+   "size": "단어 높이 화면의 1/20 (≈100)",
+   "font_feel": "세리프(명조)",
+   "colors": [
+    "#FFFFFF"
+   ],
+   "stroke": "없음, 옅은 그림자",
+   "effect": "단어당 0.4~0.5초 간격으로 rise/appear"
+  },
+  "tone": "짧은 단어 7~12개, '~는 못 사지만 ~는 살 수 있다' 식 반전",
+  "stickers": "없음",
+  "date_badge": false,
+  "grade": "자연 그대로"
+ },
+ "render_hint": {
+  "style": "serif",
+  "size": 100,
+  "stroke": 0,
+  "shadow": 150,
+  "effect": "rise",
+  "y": 720,
+  "word_gap": 0.5,
+  "plan_example": "shorts1/릴스작업/shorts1_반전야경.plan.json"
+ },
+ "name": "반전문구",
+ "_note": "인스타 화면을 몇 장면 보고 채운 형식 메모. 원본 mp4 없음 → measured 는 대략값. 문장·음악·디자인 그대로 복제 금지, 형식만."
+}

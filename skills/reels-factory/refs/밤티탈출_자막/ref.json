@@ -1,0 +1,28 @@
+{
+ "source": "https://www.instagram.com/reels/Dge-ZePz6HJ/ (muremuu, 밤티탈출 자막 조합, 댓글 1,048)",
+ "measured": {
+  "duration": 40,
+  "approx": true
+ },
+ "style": {
+  "format": "자막 조합 팁 공유. 훅 제목 → 캡컷 적용 화면 녹화 → 조합표 노션 페이지 → 댓글로 자료 공유",
+  "hook": "상단 큰 흰 굵은 글씨 1줄 + 노랑 2줄째('밤티 탈출 자막 / 폰에서 적용하는 법'), 아래 영어 세리프 작은 한 줄",
+  "main_caption": {
+   "layout": "한국어 자막 + 바로 아래 작은 영어 번역 한 줄(이중 자막)",
+   "position_y": "화면 중하단 1100~1250",
+   "colors": [
+    "#FFFFFF"
+   ],
+   "effect": "페이드 인/아웃"
+  },
+  "combos": [
+   "메인 느좋체 R + 연두 #BBFFB4 / 포인트 Orbit + 핑크 #FF6E8D",
+   "인트로 서울한강체 B + 청록 #00CFC6 검정 테두리",
+   "메인 Pretendard Bold 흰 글씨 + 검정 배경 상자",
+   "포인트 뮤지엄 클래식 Bold 검정 글씨 + 흰 상자"
+  ],
+  "ending": "'팔로우해두시면 다음 꿀팁 또 들고 올게요' + 자료공유 댓글 유도"
+ },
+ "name": "밤티탈출_자막",
+ "_note": "인스타 화면을 몇 장면 보고 채운 형식 메모. 원본 mp4 없음 → measured 는 대략값. 문장·음악·디자인 그대로 복제 금지, 형식만."
+}

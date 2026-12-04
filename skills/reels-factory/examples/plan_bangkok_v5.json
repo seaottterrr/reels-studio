@@ -1,0 +1,626 @@
+{
+ "name": "bangkok1_v5_재현",
+ "footage": "~/Desktop/릴스/bangkok1",
+ "cuts": [
+  {
+   "clip": "IMG_3851",
+   "dur": 3.0,
+   "start": 7.8
+  },
+  {
+   "clip": "IMG_3696",
+   "dur": 1.0,
+   "start": 0.35
+  },
+  {
+   "clip": "IMG_3697",
+   "dur": 1.0,
+   "start": 0.35
+  },
+  {
+   "clip": "IMG_3700",
+   "dur": 1.0,
+   "start": 0.35
+  },
+  {
+   "clip": "IMG_3705",
+   "dur": 0.5,
+   "start": 0.35
+  },
+  {
+   "clip": "IMG_3709",
+   "dur": 1.0,
+   "start": 0.35
+  },
+  {
+   "clip": "IMG_3747",
+   "dur": 0.5,
+   "start": 0.3
+  },
+  {
+   "clip": "IMG_3748",
+   "dur": 1.0,
+   "start": 0.35
+  },
+  {
+   "clip": "IMG_3749",
+   "dur": 1.0,
+   "start": 0.3
+  },
+  {
+   "clip": "IMG_3750",
+   "dur": 0.5,
+   "start": 0.4
+  },
+  {
+   "clip": "IMG_3754",
+   "dur": 2.5,
+   "start": 8.6
+  },
+  {
+   "clip": "IMG_3761",
+   "dur": 1.0,
+   "start": 0.4
+  },
+  {
+   "clip": "IMG_3762",
+   "dur": 1.0,
+   "start": 0.4
+  },
+  {
+   "clip": "IMG_3765",
+   "dur": 0.5,
+   "start": 0.4
+  },
+  {
+   "clip": "IMG_3773",
+   "dur": 1.0,
+   "start": 0.4
+  },
+  {
+   "clip": "IMG_3774",
+   "dur": 1.5,
+   "start": 0.25
+  },
+  {
+   "clip": "IMG_3781",
+   "dur": 1.0,
+   "start": 0.4
+  },
+  {
+   "clip": "IMG_3796",
+   "dur": 2.0,
+   "start": 0.3
+  },
+  {
+   "clip": "IMG_3797",
+   "dur": 1.0,
+   "start": 0.4
+  },
+  {
+   "clip": "IMG_3799",
+   "dur": 1.5,
+   "start": 0.35
+  },
+  {
+   "clip": "IMG_3813",
+   "dur": 1.0,
+   "start": 0.35
+  },
+  {
+   "clip": "IMG_3814",
+   "dur": 0.5,
+   "start": 0.4
+  },
+  {
+   "clip": "IMG_3815",
+   "dur": 1.0,
+   "start": 0.35
+  },
+  {
+   "clip": "IMG_3816",
+   "dur": 1.0,
+   "start": 0.4
+  },
+  {
+   "clip": "IMG_3818",
+   "dur": 1.5,
+   "start": 0.4
+  },
+  {
+   "clip": "IMG_3844",
+   "dur": 1.5,
+   "start": 0.35
+  },
+  {
+   "clip": "IMG_3845",
+   "dur": 3.0,
+   "start": 4.7
+  },
+  {
+   "clip": "IMG_3851",
+   "dur": 3.0,
+   "start": 13.4
+  },
+  {
+   "clip": "IMG_3885",
+   "dur": 1.5,
+   "start": 0.4
+  },
+  {
+   "clip": "IMG_3888",
+   "dur": 1.0,
+   "start": 0.3
+  },
+  {
+   "clip": "IMG_3892",
+   "dur": 2.5,
+   "start": 0.4
+  }
+ ],
+ "main": [
+  {
+   "start": 0.0,
+   "end": 3.0,
+   "style": "write",
+   "color": "#FFF4D6",
+   "stroke_color": "#000000",
+   "lines": [
+    [
+     "방콕에서 보낸 5일,",
+     0
+    ],
+    [
+     "같이 볼래?",
+     1.5
+    ]
+   ],
+   "effect": "wipe"
+  },
+  {
+   "start": 3.0,
+   "end": 5.5,
+   "style": "pen",
+   "color": "#FFFFFF",
+   "stroke_color": "#1b1b1b",
+   "lines": [
+    [
+     "하늘이 너무 맑아서",
+     0
+    ],
+    [
+     "기분부터 좋아졌어",
+     0.5
+    ]
+   ],
+   "effect": "rise"
+  },
+  {
+   "start": 5.5,
+   "end": 7.5,
+   "style": "round",
+   "color": "#FFFFFF",
+   "stroke_color": "#FF5FA2",
+   "lines": [
+    [
+     "걷기만 해도",
+     0
+    ],
+    [
+     "신나는 방콕 거리",
+     0.5
+    ]
+   ],
+   "effect": "pop"
+  },
+  {
+   "start": 7.5,
+   "end": 10.5,
+   "style": "pen",
+   "color": "#FFFFFF",
+   "stroke_color": "#1b1b1b",
+   "lines": [
+    [
+     "호텔 구석구석 다 예뻐서",
+     0
+    ],
+    [
+     "한참 구경했어",
+     0.5
+    ]
+   ],
+   "effect": "rise"
+  },
+  {
+   "start": 10.5,
+   "end": 19.0,
+   "style": "round",
+   "color": "#FFFFFF",
+   "stroke_color": "#2FA8FF",
+   "lines": [
+    [
+     "수영장 뷰 보자마자",
+     0
+    ],
+    [
+     "이건 반칙이지!",
+     1.0
+    ]
+   ],
+   "effect": "pop"
+  },
+  {
+   "start": 19.0,
+   "end": 23.5,
+   "style": "write",
+   "color": "#FFF4D6",
+   "stroke_color": "#000000",
+   "lines": [
+    [
+     "짜오프라야강 바람 맞으며",
+     0
+    ],
+    [
+     "잠깐 쉬어가기",
+     1.0
+    ]
+   ],
+   "effect": "wipe"
+  },
+  {
+   "start": 23.5,
+   "end": 28.5,
+   "style": "pen",
+   "color": "#FFFFFF",
+   "stroke_color": "#1b1b1b",
+   "lines": [
+    [
+     "쇼핑몰 구경하다가",
+     0
+    ],
+    [
+     "시간 순삭됐어 ㅋㅋ",
+     1.0
+    ]
+   ],
+   "effect": "rise"
+  },
+  {
+   "start": 28.5,
+   "end": 33.0,
+   "style": "neon",
+   "color": "#FFE6F4",
+   "stroke_color": "#FF3FA4",
+   "lines": [
+    [
+     "해 질 녘 아이콘시암",
+     0
+    ],
+    [
+     "불빛이 반짝반짝",
+     1.0
+    ]
+   ],
+   "effect": "flicker"
+  },
+  {
+   "start": 33.0,
+   "end": 36.0,
+   "style": "write",
+   "color": "#FFE9A8",
+   "stroke_color": "#000000",
+   "lines": [
+    [
+     "밤에 본 왓아룬은",
+     0
+    ],
+    [
+     "말이 안 나왔어",
+     1.0
+    ]
+   ],
+   "effect": "wipe"
+  },
+  {
+   "start": 36.0,
+   "end": 38.5,
+   "style": "neon",
+   "color": "#E8FFF8",
+   "stroke_color": "#22E6B8",
+   "lines": [
+    [
+     "마지막 밤은 신나게!",
+     0
+    ]
+   ],
+   "effect": "flicker"
+  },
+  {
+   "start": 38.5,
+   "end": 41.0,
+   "style": "round",
+   "color": "#FFFFFF",
+   "stroke_color": "#FF5FA2",
+   "lines": [
+    [
+     "다음 편도 기대해줘!",
+     0
+    ]
+   ],
+   "effect": "pop"
+  }
+ ],
+ "stickers": [
+  {
+   "start": 0.3,
+   "end": 3.0,
+   "x": 790,
+   "y": 330,
+   "rot": 7,
+   "kind": "tag",
+   "text": "📍 왓아룬",
+   "color": "#FF5FA2"
+  },
+  {
+   "start": 0.9,
+   "end": 3.0,
+   "x": 230,
+   "y": 560,
+   "rot": -8,
+   "kind": "emoji",
+   "text": "✨"
+  },
+  {
+   "start": 3.2,
+   "end": 7.5,
+   "x": 270,
+   "y": 330,
+   "rot": -6,
+   "kind": "tag",
+   "text": "📍 방콕 시내",
+   "color": "#2FA8FF"
+  },
+  {
+   "start": 3.7,
+   "end": 7.5,
+   "x": 780,
+   "y": 640,
+   "rot": 8,
+   "kind": "note",
+   "text": "구름 맛집 ☁",
+   "color": "#2FA8FF"
+  },
+  {
+   "start": 4.2,
+   "end": 7.5,
+   "x": 880,
+   "y": 250,
+   "rot": 12,
+   "kind": "emoji",
+   "text": "☀"
+  },
+  {
+   "start": 5.7,
+   "end": 7.5,
+   "x": 250,
+   "y": 820,
+   "rot": -7,
+   "kind": "note",
+   "text": "부릉부릉 🛵",
+   "color": "#14C38E"
+  },
+  {
+   "start": 7.6,
+   "end": 10.5,
+   "x": 760,
+   "y": 320,
+   "rot": 6,
+   "kind": "tag",
+   "text": "호캉스 모드 ON",
+   "color": "#9B5CFF"
+  },
+  {
+   "start": 8.1,
+   "end": 10.5,
+   "x": 260,
+   "y": 620,
+   "rot": -8,
+   "kind": "note",
+   "text": "인테리어 맛집 ✨",
+   "color": "#9B5CFF"
+  },
+  {
+   "start": 8.6,
+   "end": 10.5,
+   "x": 860,
+   "y": 860,
+   "rot": 10,
+   "kind": "emoji",
+   "text": "🛎"
+  },
+  {
+   "start": 10.6,
+   "end": 19.0,
+   "x": 280,
+   "y": 320,
+   "rot": -7,
+   "kind": "tag",
+   "text": "🌴 수영장 ON",
+   "color": "#14C38E"
+  },
+  {
+   "start": 11.1,
+   "end": 19.0,
+   "x": 760,
+   "y": 700,
+   "rot": 7,
+   "kind": "note",
+   "text": "여기 눕고 싶다 👇",
+   "color": "#2FA8FF"
+  },
+  {
+   "start": 11.6,
+   "end": 19.0,
+   "x": 870,
+   "y": 330,
+   "rot": 12,
+   "kind": "emoji",
+   "text": "💦"
+  },
+  {
+   "start": 14.0,
+   "end": 19.0,
+   "x": 260,
+   "y": 900,
+   "rot": -6,
+   "kind": "note",
+   "text": "물 색 무슨 일 🥹",
+   "color": "#FF5FA2"
+  },
+  {
+   "start": 19.1,
+   "end": 23.5,
+   "x": 320,
+   "y": 330,
+   "rot": -5,
+   "kind": "tag",
+   "text": "📍 짜오프라야강",
+   "color": "#2FA8FF"
+  },
+  {
+   "start": 19.6,
+   "end": 23.5,
+   "x": 770,
+   "y": 650,
+   "rot": 7,
+   "kind": "note",
+   "text": "바람 솔솔~",
+   "color": "#2FA8FF"
+  },
+  {
+   "start": 20.1,
+   "end": 23.5,
+   "x": 200,
+   "y": 760,
+   "rot": -10,
+   "kind": "emoji",
+   "text": "🌊"
+  },
+  {
+   "start": 23.6,
+   "end": 28.5,
+   "x": 770,
+   "y": 330,
+   "rot": 6,
+   "kind": "tag",
+   "text": "🛍 쇼핑 타임",
+   "color": "#FF5FA2"
+  },
+  {
+   "start": 24.1,
+   "end": 28.5,
+   "x": 290,
+   "y": 650,
+   "rot": -7,
+   "kind": "note",
+   "text": "텅장 주의 💸",
+   "color": "#14C38E"
+  },
+  {
+   "start": 24.6,
+   "end": 28.5,
+   "x": 860,
+   "y": 880,
+   "rot": 10,
+   "kind": "emoji",
+   "text": "👀"
+  },
+  {
+   "start": 28.6,
+   "end": 33.0,
+   "x": 300,
+   "y": 320,
+   "rot": -5,
+   "kind": "neontag",
+   "text": "📍 아이콘시암",
+   "color": "#FF3FA4"
+  },
+  {
+   "start": 30.0,
+   "end": 33.0,
+   "x": 780,
+   "y": 640,
+   "rot": 7,
+   "kind": "note",
+   "text": "분수쇼 타이밍 ⛲",
+   "color": "#9B5CFF"
+  },
+  {
+   "start": 30.5,
+   "end": 33.0,
+   "x": 200,
+   "y": 820,
+   "rot": -10,
+   "kind": "emoji",
+   "text": "💜"
+  },
+  {
+   "start": 33.1,
+   "end": 36.0,
+   "x": 780,
+   "y": 300,
+   "rot": 6,
+   "kind": "neontag",
+   "text": "📍 왓아룬",
+   "color": "#FFB800"
+  },
+  {
+   "start": 33.6,
+   "end": 36.0,
+   "x": 290,
+   "y": 640,
+   "rot": -7,
+   "kind": "note",
+   "text": "야경 맛집 🌙",
+   "color": "#FFB800"
+  },
+  {
+   "start": 36.1,
+   "end": 41.0,
+   "x": 300,
+   "y": 320,
+   "rot": -6,
+   "kind": "neontag",
+   "text": "할로윈 파티 🎃",
+   "color": "#22E6B8"
+  },
+  {
+   "start": 36.6,
+   "end": 41.0,
+   "x": 790,
+   "y": 620,
+   "rot": 8,
+   "kind": "note",
+   "text": "텐션 MAX 🔥",
+   "color": "#FF3FA4"
+  },
+  {
+   "start": 37.1,
+   "end": 41.0,
+   "x": 870,
+   "y": 300,
+   "rot": 12,
+   "kind": "emoji",
+   "text": "🎉"
+  }
+ ],
+ "date_badge": {
+  "enabled": true,
+  "format": "{Y}.{M:02d}.{D:02d} ({W})",
+  "sub": "bangkok day {day}"
+ },
+ "audio": {
+  "ambient": 0.35,
+  "music": null
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "source": "https://www.instagram.com/reels/DgZ36cxhSEJ/ (isak__ai, '클로드 코드로 영상 편집하려면', 댓글 1,175)",
+ "measured": {
+  "duration": 63,
+  "approx": true
+ },
+ "style": {
+  "format": "얼굴 없는 모션그래픽 설명형. 숫자 리스트('이 5가지부터 설치하세요') → 도구 하나씩 번호 카드 → 전체 구조도 → 댓글 CTA",
+  "background": "짙은 차콜 #1E1E1E 단색, 터미널/타임라인 UI 목업 애니메이션",
+  "accent": "주황 #F26B2A (번호 원, 큰 숫자 '5', 강조 단어), 형광 연두 박스 하이라이트(자막 속 키워드)",
+  "headline": "상단 굵은 흰 고딕 2줄, 키워드만 주황",
+  "main_caption": {
+   "position_y": "화면 2/3 지점",
+   "font_feel": "굵은 고딕",
+   "colors": [
+    "#FFFFFF"
+   ],
+   "highlight": "키워드 1개 연두 상자 + 검은 글씨"
+  },
+  "progress": "상단에 도구 이름 탭 5개, 현재 것만 밝게",
+  "ending": "체크리스트 카드(설치 가이드·프롬프트 4개) + '댓글에 \"편집\" 남겨주세요' → DM 자료 공유",
+  "content_note": "소개 도구: yt-dlp(자료 수집), FFmpeg(편집), Whisper(음성→자막), Remotion(React 영상), HyperFrames(HTML 영상)"
+ },
+ "name": "AI툴_설명",
+ "_note": "인스타 화면을 몇 장면 보고 채운 형식 메모. 원본 mp4 없음 → measured 는 대략값. 문장·음악·디자인 그대로 복제 금지, 형식만."
+}

@@ -1,0 +1,25 @@
+{
+ "source": "https://www.instagram.com/reels/De6n0jRA9_o/ (solocontent.studio, 'why Claude edits look the same', 댓글 2,702)",
+ "measured": {
+  "duration": 108,
+  "approx": true
+ },
+ "style": {
+  "format": "정면 토킹헤드(핀마이크) + 말하는 단어를 혼합 타이포로 띄움 + 위쪽에 스크린샷 카드 콜라주",
+  "main_caption": {
+   "mix": "큰 크림색 세리프 볼드 키워드('Claude edits') + 작은 손글씨/이탤릭 보조어('why','look the same')를 위아래로 비스듬히",
+   "position_y": "얼굴 위 300~500",
+   "colors": [
+    "#F3EAC2",
+    "#FFFFFF",
+    "노랑 손글씨 #F4E27A"
+   ]
+  },
+  "side_word": "현재 말하는 단어 하나를 작은 이탤릭으로 얼굴 옆 y≈1150에",
+  "cards": "스크린샷을 살짝 기울인 카드(테이프·종이 질감)로 상단에, 초록 번호 스티커 '2'",
+  "tone": "빠른 수다, 이유 설명형, 과정 공개(나중에 강의 판매)",
+  "ending": "댓글 키워드(COURSE) CTA"
+ },
+ "name": "토킹헤드_스크랩북",
+ "_note": "인스타 화면을 몇 장면 보고 채운 형식 메모. 원본 mp4 없음 → measured 는 대략값. 문장·음악·디자인 그대로 복제 금지, 형식만."
+}
