@@ -1,0 +1,5 @@
+{"name":"클로드편집_오버레이기능","source":"https://www.instagram.com/reel/DfHV7mbzSe7/ (hosijul, '클로드한테 영상편집 맡겼더니 생기는 일', #제작지원) — browser view only",
+ "measured":{"length_s":29.5},
+ "style":{"format":"talking head at a desk + phone screen of Claude, each slash command typed then its effect shown on her video","top_label":"pink neon file-name style title held the whole time","subtitle":"black text on cyan box, middle"},
+ "features":{"/tier-list":"S–D tier table with app logos popping in","/glass-graph":"glassmorphism card, number counts up (23만 명) with growing line","/text-behind":"huge 2-line text behind the person","before_after":"two glass cards 3시간 → 1.5분","cta":"comment for the prompt pack"},
+ "ours":"scripts/overlays.py: text_behind (sky mask, for landscapes), glass_graph, before_after, tier"}
