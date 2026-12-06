@@ -1,0 +1,29 @@
+{
+  "name": "비트컷_드롭몽타주",
+  "source": "https://www.instagram.com/reel/Dex-WBktz92/ (cam.elder) — browser view only, not downloaded",
+  "measured": {
+    "length_s": 10.08,
+    "intro": "one long shot 0–3.77 s (two people walking away from camera toward the sea, back view), no cuts",
+    "drop_s": 3.77,
+    "cuts_after_drop": 26,
+    "cut_times_s": [3.767,4.133,4.433,4.633,4.833,5.033,5.267,5.5,5.767,6.0,6.267,6.5,6.733,6.967,7.233,7.467,7.667,7.967,8.2,8.433,8.667,8.867,9.167,9.4,9.633,9.867],
+    "cut_len_s": 0.244,
+    "tempo": "cuts every 8th note at ~123 BPM; the intro is ~2 bars before the drop",
+    "end": "the video ends on the grid, so the loop lands on the next downbeat"
+  },
+  "style": {
+    "text": "one small line in the centre, the same the whole time (we use house style instead: Anton cream caps top-left + marker line)",
+    "shots": "intro = slow, human, back view; after the drop = postcard places only (white villa pool, yacht, sea, terrace), no faces",
+    "order": "day blues -> sunset -> night lights, so the colour also builds",
+    "grade": "natural, bright; we use cine at strength 0.55",
+    "zoom": "none, every cut is a straight cut"
+  },
+  "music_first": {
+    "rule": "pick the song tempo BEFORE cutting. Cut grid = 60/BPM/2 s per cut after the drop; intro = 8 beats (2 bars).",
+    "song_choice": "about 118–128 BPM with an obvious drop or beat entry after a quiet 2-bar build (house, afro-house, upbeat pop edits). Slower songs (90–100 BPM): cut every quarter note instead.",
+    "in_app": "our file is silent (music added in the Instagram app). In the app choose the song segment so its drop starts at the drop time we print (3.9 s at 123 BPM). If the chosen song has a different BPM, re-render with BPM=<that song> in build.py — it takes about 1 minute.",
+    "preview": "we also export *_비트가이드.mp4 with a self-made kick/hat track on the grid so the sync can be checked without third-party music"
+  },
+  "build": "scratchpad beat/build.py (BPM, INTRO_BEATS, cuts.json)",
+  "our_version": "~/Desktop/릴스/_게시/몽타주/beatdrop_montage_123bpm.mp4 (10.0 s, 26 shots, drop at 3.90 s)"
+}
