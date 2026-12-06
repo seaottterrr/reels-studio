@@ -16,6 +16,12 @@ LOOKS = {   # 목표 밝기, 대비(표준편차), 채도, 따뜻함(R/B 비율 
     "vivid":  dict(luma=0.48, std=0.24, sat=0.36, warm=1.02, vign=False),
     "clean":  dict(luma=0.50, std=0.21, sat=0.27, warm=1.00, vign=False),
     "quiet":  dict(luma=0.36, std=0.17, sat=0.20, warm=1.03, vign=True),   # 문장노트: 어둡고 차분하게, 글이 잘 읽히게
+    # 영화 색감 (refs/영화색감_marissa, 2026-12-05 사용자 지정): 깊은 검정, 강한 대비, 낮은 채도, 초록은 올리브로 죽이고, 밝은 곳은 살짝 차갑게.
+    # 레퍼런스(밝기 0.24)보다 밝게 둔다: 여행의 바다·하늘이 탁해지지 않게.
+    "cine":   dict(luma=0.47, std=0.23, sat=0.19, warm=1.02, vign=True,
+                   extra="huesaturation=colors=g+y:saturation=-0.45:hue=-6:strength=1.5,"
+                         "huesaturation=colors=c+b:saturation=-0.18,"
+                         "curves=r='0/0 0.25/0.185 0.5/0.49 0.8/0.82 1/0.96':g='0/0 0.25/0.195 0.5/0.49 0.8/0.82 1/0.97':b='0/0.012 0.25/0.21 0.5/0.5 0.8/0.84 1/1'"),
 }
 
 
@@ -74,6 +80,7 @@ def grade_filter(st, target, strength=0.8):
     s = 1 + (min(1.4, max(0.85, (target["sat"] / max(0.05, st["sat"])) ** 0.6)) - 1) * strength
     f = (f"colorchannelmixer=rr={gains[0]:.3f}:gg={gains[1]:.3f}:bb={gains[2]:.3f},"
          f"eq=contrast={c:.3f}:saturation={s:.3f}:gamma={g:.3f}")
+    if target.get("extra"): f += "," + target["extra"]
     if target.get("vign"): f += ",vignette=angle=PI/5"
     return f
 
