@@ -4,8 +4,9 @@ import numpy as np
 sys.path.insert(0, os.path.expanduser("~/.claude/skills/reels-factory/scripts")); import grade
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 WD=os.path.dirname(os.path.abspath(__file__)); TMP=f"{WD}/seg"; os.makedirs(TMP,exist_ok=True)
-H=os.path.expanduser("~/Desktop/릴스"); NAME="beatdrop_montage_123bpm"; OUT=f"{H}/_게시/몽타주/{NAME}.mp4"
-BPM=123; E8=60/BPM/2; INTRO_BEATS=8; FPS=30
+H=os.path.expanduser("~/Desktop/릴스"); NAME="beatdrop_montage_141bpm"; OUT=f"{H}/_게시/몽타주/{NAME}.mp4"
+BPM=140.7; E8=60/BPM/2; INTRO_BEATS=8; FPS=30
+SONG='/Users/hikus/Downloads/ADÉLA - Nicole Kidman (Official Music Video).mp3'; SONG_DROP=19.631
 LOOK=grade.target_from("cine"); STR=0.55
 CUTS=json.load(open(f"{WD}/cuts.json"))
 # grid in seconds -> frame boundaries
@@ -23,7 +24,7 @@ def caption_png():
     A=lambda z: ImageFont.truetype(f"{FD}/Anton-Regular.ttf",z); Mk=lambda z: ImageFont.truetype(f"{FD}/ShadowsIntoLight.ttf",z)
     lay=Image.new("RGBA",(1080,1920),(0,0,0,0)); d=ImageDraw.Draw(lay); y=230
     for t in HEAD: d.text((60,y),t,font=A(110),fill=CREAM); y+=124
-    d.text((66,y+14),SUB,font=Mk(80),fill="white")
+    if SUB: d.text((66,y+14),SUB,font=Mk(80),fill="white")
     sh=Image.new("RGBA",(1080,1920),(0,0,0,0)); sh.putalpha(lay.split()[3].filter(ImageFilter.GaussianBlur(5)).point(lambda v:v*0.75))
     p=f"{WD}/cap.png"; Image.alpha_composite(sh,lay).save(p); return p
 def guide_beat(T,path):
@@ -44,13 +45,14 @@ def guide_beat(T,path):
     a=np.tanh(a*1.2)*0.8; s=(a*32767).astype(np.int16)
     w=wave.open(path,"wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(s.tobytes()); w.close()
 segs=[seg(i,c,fb[i+1]-fb[i]) for i,c in enumerate(CUTS)]
+import lumafix; print('luma', lumafix.smooth(segs))
 open(f"{TMP}/list.txt","w").write("".join(f"file '{s}'\n" for s in segs))
-T=fb[-1]/FPS; cap=caption_png(); gb=f"{WD}/guide.wav"; guide_beat(T,gb)
+T=fb[-1]/FPS; cap=caption_png(); gb=f"{WD}/song.wav"; subprocess.run(["ffmpeg","-v","error","-y","-ss",f"{SONG_DROP-bounds[1]:.3f}","-t",f"{T:.3f}","-i",SONG,"-af",f"afade=t=out:st={T-0.4:.3f}:d=0.4,loudnorm=I=-14:TP=-1.5","-ar","48000",gb],check=True)
 def final(audio,out):
     subprocess.run(["ffmpeg","-v","error","-y","-f","concat","-safe","0","-i",f"{TMP}/list.txt","-loop","1","-i",cap]+audio+
         ["-filter_complex","[0:v][1:v]overlay=0:0:shortest=1,format=yuv420p[v]","-map","[v]","-map","2:a",
          "-c:v","libx264","-crf","14","-g","10","-pix_fmt","yuv420p","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709",
          "-c:a","aac","-b:a","192k","-t",f"{T:.3f}","-movflags","+faststart",out],check=True)
 final(["-f","lavfi","-t",f"{T:.3f}","-i","anullsrc=r=48000:cl=stereo"],OUT)
-final(["-i",gb],OUT.replace(".mp4","_비트가이드.mp4"))
+final(["-i",gb],OUT.replace(".mp4","_음악.mp4"))
 print(OUT, round(T,3), "drop at", round(bounds[1],3), "cuts", len(segs))
