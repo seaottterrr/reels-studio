@@ -13,7 +13,7 @@ BEATS=[2]+[1]*(len(CUTS)-2)+[2]
 bounds=[0]
 for b in BEATS: bounds.append(bounds[-1]+b*Q)
 fb=[round(t*FPS) for t in bounds]
-HEAD=["MORNINGS","IN BALI."]; SUB="coffee, fruit, then the beach."
+HEAD=["MORNINGS","IN BALI."]; SUB=""
 def seg(i,c,nf):
     out=f"{TMP}/{i:02d}.mp4"; d=nf/FPS+0.2
     st=grade.clip_stats(c["src"],c["ss"],max(d,0.6)); g=grade.grade_filter(st,LOOK,STR)
@@ -25,7 +25,7 @@ def caption_png():
     A=lambda z: ImageFont.truetype(f"{FD}/Anton-Regular.ttf",z); Mk=lambda z: ImageFont.truetype(f"{FD}/ShadowsIntoLight.ttf",z)
     lay=Image.new("RGBA",(1080,1920),(0,0,0,0)); d=ImageDraw.Draw(lay); y=230
     for t in HEAD: d.text((60,y),t,font=A(110),fill=CREAM); y+=124
-    d.text((66,y+14),SUB,font=Mk(80),fill="white")
+    if SUB: d.text((66,y+14),SUB,font=Mk(80),fill="white")
     sh=Image.new("RGBA",(1080,1920),(0,0,0,0)); sh.putalpha(lay.split()[3].filter(ImageFilter.GaussianBlur(5)).point(lambda v:v*0.75))
     p=f"{WD}/cap.png"; Image.alpha_composite(sh,lay).save(p); return p
 def guide_beat(T,path):
@@ -46,6 +46,7 @@ def guide_beat(T,path):
     a=np.tanh(a*1.2)*0.8; s=(a*32767).astype(np.int16)
     w=wave.open(path,"wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(s.tobytes()); w.close()
 segs=[seg(i,c,fb[i+1]-fb[i]) for i,c in enumerate(CUTS)]
+import lumafix; print('luma', lumafix.smooth(segs))
 open(f"{TMP}/list.txt","w").write("".join(f"file '{s}'\n" for s in segs))
 T=fb[-1]/FPS; cap=caption_png(); import beatmaker; gb=beatmaker.make(BPM,T,f"{WD}/track.wav",0.0,"house")
 def final(audio,out):
