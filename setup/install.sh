@@ -2,7 +2,7 @@
 # reels-studio 설치.  사용: bash install.sh [reels|shorts|factory|all]
 #   reels   = 릴스 키트 (말하는 영상 자동 편집 + 피부 보정)
 #   shorts  = 릴스 키트 + 유튜브 쇼츠 키트
-#   factory = 릴스 키트 + 웰니스·여행 릴스 공장 + 유튜브 공장 (룩, 스타일 레퍼런스, 폰트, 무인 공장)
+#   factory = 릴스 키트 + 웰니스·여행 릴스 공장 + 유튜브 공장 + 게시(reels-poster) (룩, 스타일 레퍼런스, 폰트, 무인 공장)
 set -e
 WHAT="${1:-all}"
 SK="$HOME/.claude/skills"; mkdir -p "$SK"
@@ -36,8 +36,8 @@ copy(){ rm -rf "$SK/$1"; cp -R "$HERE/skills/$1" "$SK/$1"; ok "$1"; }
 case "$WHAT" in
   reels) ;;
   shorts) copy shorts-kit; mkdir -p "$HOME/Desktop/쇼츠" ;;
-  factory) copy reels-factory; copy youtube-factory ;;
-  all) copy shorts-kit; copy reels-factory; copy youtube-factory; mkdir -p "$HOME/Desktop/쇼츠" ;;
+  factory) copy reels-factory; copy youtube-factory; copy reels-poster ;;
+  all) copy shorts-kit; copy reels-factory; copy youtube-factory; copy reels-poster; mkdir -p "$HOME/Desktop/쇼츠" ;;
   *) echo "모르는 선택: $WHAT (reels|shorts|factory|all)"; exit 1 ;;
 esac
 mkdir -p "$HOME/Desktop/릴스"
