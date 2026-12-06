@@ -1,0 +1,22 @@
+{
+  "name": "원테이크_단어쌓기",
+  "source": "profile https://www.instagram.com/pomarintem/ (Artem Pomarin, Dubai cycling cinematographer, ~20k followers). Main ref: reel DgW7dttx8Wv 'LOCK IN' (278k views vs usual 4k–20k). Browser view only, not downloaded.",
+  "profile_pattern": {
+    "subject": "cycling in Dubai/Hatta mountains and city, early morning light, real riders, no talking",
+    "text_types": ["huge black heavy serif words (LOCK IN)", "small white italic one-liner (POV: road bikes is boring)", "two-line ❌/✅ comparison (GTA at 12PM ❌ / Cycling at 6AM ✅)", "quoted line from someone (\"what if we run out of money?\")"],
+    "views": "most reels 4k–20k; outliers: LOCK IN 278k, quote reel 89k, DdOiC 92k"
+  },
+  "measured": {
+    "length_s": 22.8,
+    "cuts": "none until ~20 s: one continuous handheld/tripod shot of a rider pushing a bike up a gravel track toward the camera, a second rider behind; last 3 s the camera swings to follow the second rider past (motion, not a hard cut)",
+    "text_timing": "no text 0–8.5 s (the shot builds by itself), then words appear one at a time about every 0.5 s: YOU / YOU GET / YOU GET ONE ... then LOCK / LOCK IN held 13–15 s, text gone when the rider fills the frame (16 s)",
+    "text_place": "upper third over the mountains/sky, centred, 2 lines, very large (word width ~70% of frame)"
+  },
+  "style": {
+    "font": "heavy black serif caps in the reference — we use house style instead: Anton cream caps, centred, words added one by one; no marker line needed",
+    "color": "natural warm morning, slightly desaturated, no grade tricks",
+    "music": "cinematic/motivational; the word pops land on beats — plan the song tempo first (see 비트컷_드롭몽타주), word every 2 beats at ~120 BPM = 1 s or every beat = 0.5 s",
+    "why_it_works": "patience: 8 s of a real effort shot with no text, then a short imperative line hits; the subject walks into the camera at the end so the loop restarts far away"
+  },
+  "our_version_idea": "one fixed shot (tripod) of the user walking/running/hiking toward the camera from far away (e.g. a Swiss trail, Dahab promenade at dawn, sauna path). 0–8 s no text; then e.g. ONE / ONE BODY. / then MOVE IT. Facts-only rule: imperative lines are fine, no invented numbers. Needs a new 20–25 s clip filmed this way; current library has mostly moving/walking POV shots."
+}
