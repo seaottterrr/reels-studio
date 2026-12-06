@@ -1,0 +1,11 @@
+{"name":"롱폼쇼츠_얼굴추적","source":"https://www.instagram.com/reel/DfUFsqQgeK2/ (engineer.max.ai, '클로드가 이제 쇼츠 편집을 초토화시켰습니다') — browser view only",
+ "measured":{"length_s":36.5,"cuts_s":[2.6,11.0,15.2,17.5,18.8,22.1,24.5,27.0,32.1,32.7],"shot_len":"long 3–8 s blocks; motion is zoom/slide of the framed phone mock-up, not hard cuts","talk":"voice-over all the way (their cloned voice), Korean, word-by-word subtitles"},
+ "style":{
+  "layout":"dark olive/charcoal background (#1E2320-ish), a 9:16 'phone' mock-up of the finished short in the middle, lime-yellow pill badge above it ('11분 → 41초'), one subtitle line below",
+  "subtitle":"bold white sans, ~1 line, the key word heavier/brighter (e.g. '클로드 영상 편집 스킬', '41초'), sits under the mock-up around y≈1450",
+  "hook":"0–2.6 s: big white 2-line title on dark bg over the original horizontal interview ('…쇼츠 편집을 / 초토화시켰습니다'), the frame shrinks into the vertical crop → the result",
+  "structure":"hook (claim) 0–3 → result shown (11 min → 41 s, 'I edited nothing') 3–11 → step 1: timeline bar, picks the most intriguing line as quote 11–15 → step 2: face recognition + auto tracking box (lime corners, 'face tracking' tag) 15–25 → step 3: title on top, logo below 25–30 → step 4: narration in my cloned voice 30–32 → CTA: comment a keyword to get the setup guide 32–36.5",
+  "accent":"one accent color only: lime-yellow (#D6E04A) for badges, boxes, progress bar",
+  "cta":"fake comment UI: 'comment X and I'll DM the setup' (comment-bait lead magnet)"},
+ "what_to_take":["long talk → vertical short with the face kept centered (face tracking crop instead of fixed center crop)","pick the one most curious line from the full transcript as the hook and put it as a quote title on top","show-the-result-first explainer layout: badge + framed result + one subtitle line, one accent color"],
+ "not_for_us":["comment-keyword DM bait (we don't auto-DM)","voice cloning narration"]}
