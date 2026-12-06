@@ -1,0 +1,19 @@
+{
+  "source": "https://www.instagram.com/reel/DgH6wFpRDbx/ (danique.hosmar, location Netherlands, post caption 'Being outdoors >> + 3 emoji'; trending audio). Viewed in the browser only, not downloaded.",
+  "type": "one-line fixed-caption montage (outdoor life highlights, loop)",
+  "measured": {
+    "duration": 9.3,
+    "cuts": "about 8-9, each about 1.0-1.2 s, all roughly the same length (no long hero shot)",
+    "hook_len": 1.1,
+    "loop": "ends on a mid-action shot so it loops straight into shot 1"
+  },
+  "style": {
+    "caption": "ONE short sentence for the whole reel, never changes: 3 lines, a one-line setup and a two-line punch in quotes (the pattern: 'turns out \"<everyday advice>\" was solid advice'). Small white semi-bold sans like Instagram's own Classic text, about 44 px on 1080, centered, y about 1000-1080 (just below the middle), soft drop shadow, no box, no animation. It sits on every shot.",
+    "shots": "every cut is the creator outdoors doing something different: hiking away from camera with a big mountain behind, a via ferrata climb, a POV selfie walk, sitting by a bike, laughing in a rock arch, a city street, a river viewpoint, packing a backpack at a campsite. Mix of back views, POV selfies and mid-shots. Different places, different seasons and outfits, so it reads as 'my whole life outside'.",
+    "camera": "handheld phone, natural light, no zoom or speed effects, plain hard cuts on the beat",
+    "color": "natural, slightly warm, no heavy grade, each clip left as shot",
+    "text_amount": "only the one caption; no stickers, dates or place names",
+    "audio": "trending track from the app, cuts on the beat"
+  },
+  "use_for_us": "Easy recurring format for heat.ice.flow: one plain one-line English caption over 8-9 one-second clips from all trips (Swiss, Chamonix, Bali, Egypt, Dubai, Thailand ice bath, sauna). Fits our rules: one font, no zoom, short plain English line. For the user's own shots use distant back views and natural POV, not posed front photos; skip clips where strangers' faces are clear. Caption examples in this tone (write new ones each time, do not copy the reference line): 'turns out \"go for a walk\" fixes most things', 'my doctor said move more. I took it personally'. Use the cine look lightly, or match clips so the montage feels like one film. Music: leave null, add a trending track in the app and cut on its beat."
+}
