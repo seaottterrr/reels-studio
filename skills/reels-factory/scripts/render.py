@@ -18,12 +18,17 @@ effect: wipe(써지듯) rise(떠오름) pop(톡) flicker(네온 깜빡)   kind: 
 import os, sys, json, math, shutil, subprocess, datetime
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from common import probe, load_json, save_json, FONT_DIR, SFX_DIR, EMOJI_FONT, work_dir
-import grade, fx, safe
+import grade, fx, safe, level, srcq
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FPS = 30
 WEEK = "월화수목금토일"
 
+
+# 완성본 화질 (2026-12-05 사용자 요청: 항상 가장 높은 화질). 인스타가 다시 압축하므로 원본은 넉넉하게.
+HQ_VIDEO = ["-c:v", "libx264", "-preset", "slow", "-crf", "16", "-profile:v", "high", "-level", "4.2",
+            "-pix_fmt", "yuv420p", "-g", "60", "-bf", "2", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]
+HQ_AUDIO = ["-c:a", "aac", "-b:a", "256k", "-ar", "48000"]
 
 def deep_merge(a, b):
     out = dict(a)
@@ -145,7 +150,28 @@ def main():
             if not os.path.exists(tp):
                 tp = os.path.join(footage, next(f for f in os.listdir(footage) if os.path.splitext(f)[0] == c["top"]["clip"]))
             top = dict(path=tp, ss=float(c["top"].get("ss", 0)))
-        cuts.append(dict(clip=c["clip"], path=path, ss=ss, L=L, t0=t, t1=t + L, zoom=c.get("zoom"), created=created, top=top))
+        lv = 0.0                                          # 수평 맞추기: plan 의 "level" 숫자면 그 각도, false 면 끔
+        if c.get("level") is False or not RULES.get("auto_level", True): lv = 0.0
+        elif isinstance(c.get("level"), (int, float)): lv = float(c["level"])
+        elif not top:
+            a, conf = level.detect(path, ss, L)
+            if conf >= RULES.get("level_conf", 0.5) and RULES.get("level_min", 1.0) <= abs(a) <= RULES.get("level_max", 8.0):
+                lv = a; print(f"[수평] {c['clip']} {a:+.1f}도 기울어짐 → 맞춤 (신뢰도 {conf})", flush=True)
+        # 화질 보정 (사용자 규칙 2026-12-05: 화질·깨짐 확인, 낮으면 업스케일 보정): 세로로 자르면서 얼마나 늘어나는지 + 블록 깨짐
+        pre, post = "", ""
+        if c.get("enhance") is not False and RULES.get("auto_enhance", True) and not qc_only:
+            w0, h0, mbps0, _ = srcq.probe(path)
+            if w0 and h0:
+                f = max(1080 / min(w0, h0 * 9 / 16), 1920 / min(h0, w0 * 16 / 9))
+                gn = srcq._native_gray(path, ss + L / 2); bk = srcq.blocky(gn) if gn is not None else 1.0
+                if bk > 1.2: pre += "deblock=filter=strong:block=8,"
+                if f > 1.15:                              # 1.15배 넘게 늘어남 → 잡티 먼저 줄이고 고품질 확대 + 선명
+                    pre += "hqdn3d=1.5:1.5:4:4,"; post = f"cas={min(0.75, 0.35 + 0.2 * (f - 1)):.2f},"
+                else:
+                    post = "cas=0.25,"
+                if c.get("sharpen") is not None: post = f"cas={float(c['sharpen']):.2f},"
+                print(f"[화질] {c['clip']} {w0}x{h0} 확대 {f:.2f}배 블록 {bk:.2f} → {(pre + post).rstrip(',')}", flush=True)
+        cuts.append(dict(clip=c["clip"], path=path, ss=ss, L=L, t0=t, t1=t + L, zoom=c.get("zoom"), created=created, top=top, level=lv, pre=pre, post=post))
         t += L
     TOTAL = round(t, 3)
 
@@ -203,13 +229,30 @@ def main():
             states.append(deco(im, m, style, col, acc))
         return states
 
+    # 자막 깜빡임 막기 (2026-12-06): 컷마다 같은 자막을 다시 그리면 사라졌다 다시 나타나 깜빡인다.
+    # 1) 같은 글·같은 자리의 자막이 이어지면 하나로 합치고, 2) 같은 자리에서 다른 글로 바로 바뀌면 사라짐/등장 효과 없이 바꾼다.
+    def _key(x):
+        return json.dumps({k: x.get(k) for k in ("text", "lines", "words", "style", "size", "color", "y", "font")}, ensure_ascii=False, sort_keys=True)
+    def _unflicker(lst, gap=0.15):
+        lst = sorted((dict(x) for x in lst), key=lambda x: x["start"]); out = []
+        for x in lst:
+            prev = next((o for o in reversed(out) if _key(o) == _key(x) and -0.05 <= x["start"] - o["end"] <= gap), None)
+            if prev: prev["end"] = max(prev["end"], x["end"]); continue
+            out.append(x)
+        for a in out:
+            for b in out:
+                if b is not a and abs(b.get("y", 0) - a.get("y", 0)) < 60 and -0.05 <= b["start"] - a["end"] <= gap:
+                    a["_hold"] = True; b["effect"] = "cut"
+        return out
+    P["titles"] = _unflicker(P.get("titles", [])); P["main"] = _unflicker(P.get("main", []))
+
     main_r = []
     for m in P.get("main", []):
         style = m["style"]; size = m.get("size") or S["size"].get(style, 64); stw = m.get("stroke", S["stroke"].get(style, 4))
         col, acc = m.get("color", "#FFFFFF"), m.get("stroke_color", "#1b1b1b")
         if m.get("words"):
             st_ = word_states(m)
-            main_r.append(dict(kind="main", start=m["start"], end=m["end"], eff=m.get("effect", "pop"), Y=m.get("y", S["main_y"]),
+            main_r.append(dict(kind="main", hold=m.get("_hold"), start=m["start"], end=m["end"], eff=m.get("effect", "pop"), Y=m.get("y", S["main_y"]),
                                words=[w["s"] for w in m["words"]], states=st_, imgs=None, label=f"자막 {m['start']:.1f}s"))
             continue
         imgs = []
@@ -217,7 +260,7 @@ def main():
             imgs.append([deco(text_img(txt, F(fontkey(m, style), size), col, stw, acc), m, style, col, acc), delay])
         mw = m.get("max_width", S["main_max_width"]); sc = min(1.0, mw / max(i.width for i, _ in imgs))
         if sc < 1: imgs = [[i.resize((int(i.width * sc), int(i.height * sc)), Image.LANCZOS), d] for i, d in imgs]
-        main_r.append(dict(kind="main", start=m["start"], end=m["end"], eff=m.get("effect", "rise"), Y=m.get("y", S["main_y"]),
+        main_r.append(dict(kind="main", hold=m.get("_hold"), start=m["start"], end=m["end"], eff=m.get("effect", "rise"), Y=m.get("y", S["main_y"]),
                            imgs=imgs, label=f"자막 {m['start']:.1f}s", calm=m.get("place") == "calm",
                            extra_h=m.get("extra_h", 0), follow=m.get("follow")))
     for tt in P.get("titles", []):                           # 제목 카드 (훅 등)
@@ -226,7 +269,7 @@ def main():
                            tt.get("stroke_color", "#000000")), tt, style, tt.get("color", "#FFFFFF"), tt.get("stroke_color", "#000000"))
         sc = min(1.0, 940 / im.width)
         if sc < 1: im = im.resize((int(im.width * sc), int(im.height * sc)), Image.LANCZOS)
-        main_r.append(dict(kind="title", start=tt["start"], end=tt["end"], eff=tt.get("effect", "stamp"), Y=tt.get("y", 520),
+        main_r.append(dict(kind="title", hold=tt.get("_hold"), start=tt["start"], end=tt["end"], eff=tt.get("effect", "stamp"), Y=tt.get("y", 520),
                            imgs=[[im, 0]], label=f"제목 '{tt['text'][:10]}'"))
 
     K = S["sticker"]
@@ -280,6 +323,10 @@ def main():
         for i, e in enumerate(main_r):                                    # 따라붙는 줄 자리 맞추기
             if e.get("follow") is not None and i > 0:
                 e["X"] = main_r[i - 1].get("X", 540); e["Y"] = main_r[i - 1]["Y"] + e["follow"]
+                hw = max((im.width for im, _ in e.get("imgs") or []), default=0) / 2   # 더 긴 아랫줄이 화면 밖으로 안 나가게
+                if hw:
+                    x2 = min(max(e["X"], 70 + hw), 1010 - hw)
+                    if x2 != e["X"]: main_r[i - 1]["X"] = e["X"] = x2
         print(f"[안전 영역] 얼굴 나온 컷 {nf}개, 자리 옮김 {moved}개", flush=True)
         for l in slog: print("   ", l)
         open(os.path.join(wd, "safe_log.txt"), "w").write("\n".join(slog))
@@ -327,7 +374,7 @@ def main():
         for e in main_r:
             s0, s1 = e["start"], e["end"]
             if not (s0 <= t < s1): continue
-            out_a = min(1, (s1 - t) / 0.12)
+            out_a = 1.0 if e.get("hold") else min(1, (s1 - t) / 0.12)
             if e.get("states"):                               # 단어별 자막
                 k = sum(1 for ws in e["words"] if ws <= t + 0.02)
                 fx.animate(cv, e["states"][max(k, 1 if e["eff"] == "none" else k)], e["eff"] if t - s0 < 0.5 else "none", t - s0, 540, e["Y"], out_a)
@@ -348,6 +395,19 @@ def main():
             draw_frame(k / FPS).save(os.path.join(capdir, f"{k:05d}.png"), compress_level=1)
         print(f"[자막] {nfr} 프레임", flush=True)
 
+        # 이웃 컷 밝기 맞추기 (깜빡임 방지, lumafix) — plan "lumafix": false 로 끌 수 있음
+        if P.get("lumafix", True):
+            import lumafix
+            ys = []
+            for c in cuts:
+                ch = (f"{c.get('pre', '')}scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
+                      + (c["grade"] + "," if c.get("grade") else "") + c.get("post", "")).rstrip(",")
+                ys.append(lumafix.measure_chain(c["path"], c["ss"], c["L"], ch))
+            gs, want = lumafix.gammas_for(ys)
+            for c, g in zip(cuts, gs):
+                if abs(g - 1) > 0.01: c["post"] = c.get("post", "") + f"lutyuv=y='clip(255*pow(val/255\\,{g:.4f})\\,0\\,255)',"
+            print(f"[밝기 맞춤] {[round(y) for y in ys]} -> {want}", flush=True)
+
         # ffmpeg graph
         inputs, filt, vl, al = [], [], [], []
         n = len(cuts)
@@ -358,15 +418,16 @@ def main():
             L = c["L"]
             if c.get("top"):
                 ti = top_idx[i]; g = (c["grade"] + ",") if c.get("grade") else ""
-                filt.append(f"[{i}:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,crop=1080:960:0:300,fps={FPS},setsar=1,{g}"
+                filt.append(f"[{i}:v]scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,crop=1080:960:0:300,fps={FPS},setsar=1,{g}"
                             f"trim=duration={L},setpts=PTS-STARTPTS[bt{i}];"
-                            f"[{ti}:v]scale=1080:960:force_original_aspect_ratio=increase,crop=1080:960,fps={FPS},setsar=1,"
+                            f"[{ti}:v]scale=1080:960:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:960,fps={FPS},setsar=1,"
                             + (f"scale=w='1080*(1+0.05*t/{L})':h='960*(1+0.05*t/{L})':eval=frame,crop=1080:960," if RULES.get("auto_zoom", True) else "") + f"{g}"
                             f"trim=duration={L},setpts=PTS-STARTPTS[tp{i}];[tp{i}][bt{i}]vstack=inputs=2,format=yuv420p[v{i}]")
                 vl.append(f"[v{i}]"); continue
-            filt.append(f"[{i}:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps={FPS},setsar=1,"
-                        + (f"scale=w='1080*(1+{z}*t/{L})':h='1920*(1+{z}*t/{L})':eval=frame,crop=1080:1920," if z else "")
-                        + (c["grade"] + "," if c.get("grade") else "") +
+            filt.append(f"[{i}:v]{c.get('pre', '')}scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,fps={FPS},setsar=1,"
+                        + (level.fix_filter(c["level"]) + "," if c.get("level") else "")
+                        + (f"scale=w='1080*(1+{z}*t/{L})':h='1920*(1+{z}*t/{L})':eval=frame:flags=lanczos,crop=1080:1920," if z else "")
+                        + (c["grade"] + "," if c.get("grade") else "") + c.get("post", "") +
                         f"trim=duration={L},setpts=PTS-STARTPTS,format=yuv420p[v{i}]")
             vl.append(f"[v{i}]")
         A = P.get("audio", {}); amb = A.get("ambient", 0.35)
@@ -401,8 +462,8 @@ def main():
         filt.append("".join(mix) + f"amix=inputs={len(mix)}:normalize=0:duration=first,afade=t=out:st={TOTAL-0.8}:d=0.8,alimiter=limit=0.92[aout]")
         script = os.path.join(wd, "filter.txt"); open(script, "w").write(";\n".join(filt))
         subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-/filter_complex", script, "-map", "[vout]", "-map", "[aout]",
-                        "-t", f"{TOTAL}", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
-                        "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out], check=True)
+                        "-t", f"{TOTAL}", *HQ_VIDEO,
+                        *HQ_AUDIO, "-movflags", "+faststart", out], check=True)
         # 사용 기록
         lp = os.path.join(work_dir(footage), "library.json")
         if os.path.exists(lp):
