@@ -155,6 +155,18 @@ def sky_mask(arr):
     skyc = ((((hsv[..., 0] > 85) & (hsv[..., 0] < 135) & (hsv[..., 2] > 110)) | ((hsv[..., 1] < 60) & (hsv[..., 2] > 150))).astype(np.uint8) * 255)
     for _ in range(3):
         m = np.minimum(cv2.dilate(m, np.ones((9, 9), np.uint8)), np.maximum(m, skyc))
+    # 구름 낀 하늘: 열마다 위에서부터 '하늘색·밝은 회색' 이 끊기지 않는 곳까지를 하늘로 (구름 결 때문에 위에서 빠진 부분 메우기)
+    sm = cv2.resize(skyc, (arr.shape[1] // 8, arr.shape[0] // 8), interpolation=cv2.INTER_AREA) > 127
+    bright = cv2.resize(hsv[..., 2], (sm.shape[1], sm.shape[0])) > 150
+    col = sm | bright
+    ground = np.ones_like(col)
+    for x in range(col.shape[1]):
+        y = 0
+        while y < col.shape[0] and (col[y:y + 3, x].mean() > 0.5): y += 1
+        ground[:y, x] = False
+    hz = cv2.resize((~ground).astype(np.uint8) * 255, (arr.shape[1], arr.shape[0]), interpolation=cv2.INTER_LINEAR)
+    hz = np.minimum(hz, cv2.erode(np.maximum(hz, m), np.ones((5, 5), np.uint8)) * 0 + 255)
+    m = np.maximum(m, np.minimum(hz, cv2.dilate(np.maximum(skyc, (hsv[..., 2] > 150).astype(np.uint8) * 255), np.ones((5, 5), np.uint8))))
     m = cv2.GaussianBlur(m, (3, 3), 0)
     return m
 
@@ -191,10 +203,12 @@ def probe(p):
 
 
 def run(src, out, effects):
+    hq = list(HQ_VIDEO)
+    if os.environ.get("OVERLAY_CRF"): hq[hq.index("-crf") + 1] = os.environ["OVERLAY_CRF"]   # 물속·자글자글한 화면은 13 정도
     W, H, fps = probe(src)
     dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", src, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", f"{fps}", "-i", "-",
-                            "-i", src, "-map", "0:v", "-map", "1:a?", *HQ_VIDEO, "-c:a", "copy", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
+                            "-i", src, "-map", "0:v", "-map", "1:a?", *hq, "-c:a", "copy", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
     i, sz = 0, W * H * 3
     while True:
         buf = dec.stdout.read(sz)
