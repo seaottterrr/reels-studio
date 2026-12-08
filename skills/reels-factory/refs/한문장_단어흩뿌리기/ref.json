@@ -1,0 +1,16 @@
+{"name":"한문장_단어흩뿌리기",
+ "source":"https://www.instagram.com/reel/DgcP1w9Syop/ (__lilyfull, 'You start yoga for flexibility, but you stay for so much more.', 좋아요 1,272 · 공유 1,623, 음악 Trés Moyen PH 'What's Up') — browser view only, no download",
+ "_note":"형식만. 문장 그대로 쓰지 않는다.",
+ "measured":{"length_s":8.2,"src":"720x1280","cuts":"없음: 삼각대 고정 와이드 한 컷(잔디 위 줄무늬 매트, 뒤로 나무·건물·흐린 하늘), 요가 흐름을 2~3배 빠르게","loop":"8초라 바로 반복 재생됨"},
+ "style":{
+  "headline":"위쪽 y≈150~420, 가운데, 크림색 세리프 4줄 — 정체와 이탤릭을 단어별로 섞음('You *start* yoga / for the flexibility, / but you stay / with yoga for the'). 0초에 첫 줄, 0.5초쯤 나머지 줄까지 다 뜨고 끝까지 고정",
+  "labels":"문장 뒤를 채우는 작은 흰 산세리프 소문자 단어들(peace of mind, self-love, appreciation, calm nervous system, inner alignment, emotional resilience …)이 약 0.6초마다 하나씩 화면 아래 절반 여기저기에 튀어나와 쌓임. 그림자 약간, 크기 ~36px(1080 기준), 효과 없이 바로 등장",
+  "end":"마지막엔 단어 8~10개가 사람 주변에 흩어져 있음, 사람·얼굴은 가리지 않게 빈 잔디·매트 위로",
+  "color":"흐린 날 자연광 그대로, 초록 채도 약간 낮춤",
+  "why_it_works":"문장이 미완성('…for the')으로 끝나 빈칸을 단어들이 채움 → 끝까지 보게 함, 8초 반복, 공유 > 좋아요"},
+ "ours":{
+  "font":"이 형식은 세리프 이탤릭 머리줄 + 작은 산세리프 단어 2종이 핵심. 하우스 스타일 대신 InstrumentSerif(정체+이탤릭) + Pretendard 소문자 허용(한 편 2글씨체 예외)",
+  "footage":"고정 한 컷이 필요: 님만 Our Space 수영장 냉탕 장면(thailand_icebath 1_ourspace/IMG_3021.MOV, 삼각대) 2.5배속 8~10초가 딱 맞음. 사우나·요가 루틴도 고정 촬영본이면 가능",
+  "text_rule":"사실·담백 규칙: 효능 단어(nervous system, 회복, 면역 등) 쓰지 않기 — 의료 광고 표현 위험. 대신 행동·장면 단어(no phone, cold water, 3 minutes, the quiet, the routine, mornings, the people)",
+  "example_line":"You start ice baths / for the cold, / but you keep going / for the",
+  "build":"overlays.py 에 word_scatter(문장 줄 + 단어 목록, 간격 0.6초, 빈 자리 자동 배치) 추가하면 재사용 가능"}}
