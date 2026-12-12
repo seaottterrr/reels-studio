@@ -7,7 +7,7 @@ spec = {
   "head_at": 0.0, "head_step": 0.12,                                # line-by-line appear
   "words": [["the quiet", 120, 720], ...],                          # text, x (left), y (top) on 1080x1920
   "word_size": 40, "word_at": 1.2, "word_every": 0.8, "word_font": "Pretendard-SemiBold.otf",
-  "word_blink": [[0, 0.1], [0.2, 0.3], [0.4, 0.95]]                 # optional: on-windows (s) after each word's start, then gone
+  "word_blink": [[0, 0.2]]                 # optional: on-windows (s) after each word's start, then gone
 }                                                                   # without word_blink the words stay and pile up
 Fonts from reels-kit/assets/fonts. Output keeps the input length; silent stereo track added (music in the app).
 """
