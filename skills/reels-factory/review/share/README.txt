@@ -11,6 +11,7 @@
 
 쓰는 법
 - "내 영상" 폴더에 영상을 넣거나, 앱에서 "파일창에서 열기"를 누르세요.
+- 스타일 탭: 말하는 영상에서 쉬는 부분과 다시 말한 문장을 빼고, 9가지 모양 중 하나로 새 영상을 만들어요.
 - 자막, 색감, 캡션, 메모 탭에서 고치고 저장을 누르세요.
 - 마음에 안 들면 "이전 버전으로 되돌리기"를 누르세요. 5번까지 돌아가요.
 - 다 되면 "다운로드 폴더로 내보내기"를 누르세요.
@@ -18,6 +19,7 @@
 알아둘 점
 - 윈도우에서는 안 돼요.
 - 아이폰으로 막 찍은 HDR 영상은 색감과 자막을 바꿀 수 없어요. 편집 앱에서 한 번 내보낸 영상을 쓰세요.
+- 말 받아쓰기는 무료 프로그램(faster-whisper)이 따로 필요해요. 처음 한 번 약 500MB를 받아요. 클로드에게 설치해 달라고 하세요. 없어도 글을 직접 써서 스타일을 입힐 수 있어요.
 - 추천 기능은 클로드 로그인이 필요하고, 내 클로드 사용량을 써요.
 
-글꼴: Anton, Shadows Into Light, Instrument Serif, Pretendard, Gowun Batang, Nanum Pen Script (모두 SIL OFL 무료 글꼴, app/fonts 안에 라이선스)
+글꼴: Anton, Shadows Into Light, Instrument Serif, Pretendard, Gowun Batang, Nanum Pen Script, Orbit (모두 SIL OFL 무료 글꼴, app/fonts 안에 라이선스)

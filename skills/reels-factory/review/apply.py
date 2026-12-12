@@ -279,7 +279,7 @@ def work(file, notes):
 
 
 def status():
-    s = {k: job.get(k) for k in ("state", "kind", "file", "step", "left", "need_login", "need_spot", "need_ref", "text", "count")}
+    s = {k: job.get(k) for k in ("state", "kind", "file", "step", "left", "need_login", "need_spot", "need_ref", "text", "count", "made")}
     if job["state"] == "running": s["sec"] = int(time.time() - job["started"])
     return s
 

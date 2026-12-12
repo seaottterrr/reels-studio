@@ -61,6 +61,15 @@ body.big .left .hint { display:none; }
 .tm { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
 .tm input { width:68px; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px 8px; min-height:34px; font:inherit; color:inherit; }
 .tm button { min-height:34px; padding:4px 10px; font-size:13px; }
+#yview { position:absolute; inset:0; width:100%; height:100%; max-height:none !important; object-fit:contain; background:#000; }
+#ylooks { grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); }
+#ylooks img { display:block; width:100%; aspect-ratio:9/16; object-fit:cover; background:#0006; margin-bottom:5px; }
+#ylooks small { display:block; color:var(--dim); font-size:11.5px; line-height:1.3; padding:0 4px; }
+.yl { display:grid; grid-template-columns:auto 1fr; gap:2px 10px; align-items:center; padding:8px 10px; }
+.yl input[type=checkbox] { width:18px; height:18px; accent-color:var(--accent); }
+.yl input[type=text] { width:100%; min-width:0; background:none; border:0; border-bottom:1px solid var(--line); font:inherit; color:inherit; padding:4px 0; }
+.yl small { grid-column:2; color:var(--dim); font-size:12.5px; }
+.yl.off input[type=text] { color:var(--dim); text-decoration:line-through; }
 #suggest, #subgo, #textgo, #write { width:100%; min-height:46px; }
 .bar { display:flex; align-items:center; gap:8px; margin-top:10px; }
 .bar input { flex:1; min-width:0; accent-color:var(--accent); height:28px; }
@@ -131,7 +140,7 @@ li.done .txt { color:var(--dim); }
     <div class="pair" id="pair">
     <button id="big" aria-pressed="false">크게</button>
     <div class="stage old" id="oldbox" hidden><video id="ovid" playsinline muted preload="auto"></video><img id="opic" alt="수정 전" hidden><span class="tag">수정 전</span></div>
-    <div class="stage" id="stage"><video id="vid" playsinline preload="auto"></video><img id="pic" alt="" hidden><div id="caps"></div><div class="pin" id="pin" hidden></div><span class="tag" id="now" hidden>지금</span><div class="load" id="load" role="status" hidden><i></i>불러오는 중</div></div>
+    <div class="stage" id="stage"><video id="vid" playsinline preload="auto"></video><img id="pic" alt="" hidden><div id="caps"></div><img id="yview" alt="스타일 미리보기" hidden><div class="pin" id="pin" hidden></div><span class="tag" id="now" hidden>지금</span><div class="load" id="load" role="status" hidden><i></i>불러오는 중</div></div>
     </div>
     <div class="step" id="cmpbar" hidden><span id="vl">비교</span><div class="seg" id="view" role="group" aria-labelledby="vl"></div></div>
     <div class="bar" id="bar">
@@ -139,10 +148,11 @@ li.done .txt { color:var(--dim); }
       <input id="seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="재생 위치">
       <span class="time" id="time">0:00.0</span>
     </div>
+    <p class="hint" id="yoff" hidden style="color:var(--text)">이 순간은 잘려서 새 영상에 안 나와요.</p>
     <p class="hint">고칠 곳을 화면에서 누르면 멈추고 위치가 표시돼요.</p>
   </section>
   <section>
-    <div class="tabs" role="tablist"><button role="tab" data-tab="memo">메모</button><button role="tab" data-tab="sub">자막</button><button role="tab" data-tab="color">색감</button><button role="tab" data-tab="post">캡션</button><button role="tab" data-tab="ref">레퍼런스</button></div>
+    <div class="tabs" role="tablist"><button role="tab" data-tab="memo">메모</button><button role="tab" data-tab="style">스타일</button><button role="tab" data-tab="sub">자막</button><button role="tab" data-tab="color">색감</button><button role="tab" data-tab="post">캡션</button><button role="tab" data-tab="ref">레퍼런스</button></div>
     <div id="p-memo" role="tabpanel">
     <div class="where"><b id="at"></b><span id="spot"></span><button class="link" id="unpin" hidden>위치 지우기</button></div>
     <textarea id="text" aria-label="고칠 내용" placeholder="여기서 무엇을 바꿀까요?"></textarea>
@@ -152,6 +162,24 @@ li.done .txt { color:var(--dim); }
     <button class="main" id="add" disabled>메모 남기기</button>
     <h2 id="cnt">메모</h2>
     <ul id="list"></ul>
+    </div>
+    <div id="p-style" role="tabpanel" hidden>
+      <p class="hint" id="yno" hidden>스타일은 영상에만 쓸 수 있어요.</p>
+      <div id="yall">
+      <h2 style="margin-top:0">1. 글</h2>
+      <button id="hear" style="width:100%; min-height:46px">말 받아쓰고 자를 곳 찾기</button>
+      <p class="hint" id="yhow"></p>
+      <textarea id="ytyped" aria-label="화면에 나올 글" style="margin-top:10px; min-height:110px" placeholder="말이 없는 영상이면 화면에 나올 글을 한 줄에 하나씩 써 주세요"></textarea>
+      <ul id="ylines" style="margin-top:10px"></ul>
+      <input class="url" id="ytitle" maxlength="80" placeholder="제목 (비워도 돼요)" aria-label="제목" style="margin-top:8px">
+      <p class="hint">강조할 단어는 *단어* 처럼 쓰세요.</p>
+      <div class="row" style="margin-top:6px"><label class="chk" id="ycutl"><input type="checkbox" id="ycut">말 없는 부분 자르기</label><label class="chk"><input type="checkbox" id="ycaps">글 보이기</label></div>
+      <h2>2. 스타일</h2>
+      <div class="looks" id="ylooks"></div>
+      <div class="step"><span id="yposl"></span><div class="seg" id="ypos" role="group" aria-labelledby="yposl"></div></div>
+      <button class="main" id="ygo" style="width:100%; min-height:46px; margin-top:16px">새 영상으로 만들기</button>
+      <p class="hint" id="ylen"></p>
+      </div>
     </div>
     <div id="p-sub" role="tabpanel" hidden>
       <input class="url" id="feel" placeholder="원하는 느낌이 있으면 적어 주세요 (비워도 돼요)" aria-label="원하는 느낌" style="margin-bottom:8px">
@@ -250,7 +278,7 @@ async function refresh() {
   if (f && (!cur || f.file !== cur.file || f.v !== cur.v)) show(f, cur && f.file === cur.file); else if (f) { const o = cur.old; cur = f; if (o !== f.old) setView(); }
   if (cur && !dirty && JSON.stringify(tune) !== JSON.stringify(cur.color)) setTune(cur.color, false);
   if (!files.length) say('아직 영상이 없어요. "내 영상" 폴더에 넣거나, 위의 파일창에서 열기로 골라 주세요.');
-  syncCaps(); drawPost(); reveal(); draw();
+  syncCaps(); drawPost(); syncStyle(); reveal(); draw();
 }
 function fillPick() {
   const open = {}; notes.forEach(n => { if (n.status === 'open') open[n.file] = (open[n.file] || 0) + 1; });
@@ -331,7 +359,7 @@ function applyBtn() {
   const k = mineOpen() + (!editing && $('text').value.trim() ? 1 : 0), busy = job.state === 'running';
   $('apply').disabled = !k || busy || needSpot(); $('apply').textContent = k ? `고쳐서 저장 (메모 ${k}개)` : '고쳐서 저장';
   $('undo').hidden = busy || !cur || !cur.undo;
-  $('apply').hidden = busy || rawTab(tab) || tab === 'post'; $('export').hidden = busy || !cur;  $('can').hidden = tab !== 'memo'; $('colorgo').disabled = busy || !cur || JSON.stringify(tune) === JSON.stringify(cur.color);
+  $('apply').hidden = busy || rawTab(tab) || tab === 'post' || tab === 'style'; $('export').hidden = busy || !cur;  $('can').hidden = tab !== 'memo'; $('colorgo').disabled = busy || !cur || JSON.stringify(tune) === JSON.stringify(cur.color);
   $('can').textContent = !cur ? '' : isVid() && cur.full ? '글자 위치·크기, 밝기, 속도는 여기서 바로 바뀌어요. 다른 요청은 클로드가 고쳐요.' : isVid() ? '이 영상은 밝기와 속도만 바로 바뀌어요. 다른 요청은 클로드가 고쳐요.' : '사진은 밝기만 바로 바뀌어요. 다른 요청은 클로드가 고쳐요.';
 }
 function showJob(j) {
@@ -341,6 +369,10 @@ function showJob(j) {
     if (j.state === 'done' && (['color', 'sub', 'text'].includes(j.kind) || (!j.kind && j.count)) && cur && j.file === cur.file) compare = true;
     if (j.state === 'done' && j.kind === 'sub') { capDirty = false; say('저장했어요. 위에서 수정 전과 비교해 보세요.'); }
     else if (j.state === 'done' && j.kind === 'text') { textDirty = false; say('저장했어요. 위에서 수정 전과 비교해 보세요.'); }
+    else if (j.state === 'done' && j.kind === 'listen') { yfile = ''; say(j.count ? `문장 ${j.count}개를 받아썼어요. 뺄 문장은 체크를 풀어 주세요.` : '말소리를 찾지 못했어요. 글을 직접 써 주세요.'); }
+    else if (j.state === 'done' && j.kind === 'style') { say(`새 영상을 만들었어요 (${j.text}). 원본은 그대로 있어요.`); ymade = j.made; }
+    else if (j.state === 'failed' && j.kind === 'listen') say('받아쓰지 못했어요. ' + (j.text || ''), true);
+    else if (j.state === 'failed' && j.kind === 'style') say('영상을 만들지 못했어요. 원본은 그대로예요. ' + (j.text || ''), true);
     else if (j.state === 'done' && j.kind === 'suggest') say(`문구 ${j.count}개를 추천했어요. 마음에 드는 것을 눌러 넣어 보세요.`);
     else if (j.state === 'done' && j.kind === 'post') say(`캡션 ${j.count}개를 썼어요. 마음에 드는 것을 골라 보세요.`);
     else if (j.state === 'failed' && j.kind === 'post') say('캡션을 쓰지 못했어요. ' + (j.text || ''), true);
@@ -350,7 +382,7 @@ function showJob(j) {
     else if (j.state === 'stopped') say('멈췄어요. 영상은 그대로예요.');
     else if (j.state === 'failed') say('저장하지 못했어요. 영상은 그대로예요. ' + (j.text || ''), true);
   }
-  const turned = (was === 'running') !== run; was = j.state; applyBtn(); if (turned) { drawSub(); drawPost(); }
+  const turned = (was === 'running') !== run; was = j.state; applyBtn(); if (turned) { drawSub(); drawPost(); drawStyle(); }
 }
 async function act(path, body) { try { await api(path, body); say(''); await refresh(); where(); return true; } catch { say('저장하지 못했어요. 다시 눌러 주세요.', true); return false; } }
 
@@ -403,8 +435,8 @@ $('colorgo').onclick = async () => {
 };
 function setTab(t) {
   const reload = cur && cur.raw && rawTab(t) !== rawTab(tab); tab = t; document.body.classList.toggle('color', rawTab(t));
-  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t)); for (const k of ['memo', 'sub', 'color', 'post', 'ref']) $('p-' + k).hidden = k !== t;
-  if (reload) { vid.pause(); show(cur, true); } if (job.state !== 'running') say(''); paint(); thumbs(); applyBtn(); drawCaps(); drawSub(); if (rawTab(t)) setPin(null);
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t)); for (const k of ['memo', 'style', 'sub', 'color', 'post', 'ref']) $('p-' + k).hidden = k !== t;
+  if (reload) { vid.pause(); show(cur, true); } if (job.state !== 'running') say(''); paint(); thumbs(); applyBtn(); drawCaps(); drawSub(); if (rawTab(t) || t === 'style') setPin(null); syncStyle(true);
 }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
 
@@ -473,6 +505,43 @@ $('subgo').onclick = () => { pend = isVid() && caps[sel] ? caps[sel].start + .5 
 $('textgo').onclick = () => { pend = null; go('text', { text: Object.fromEntries([...$('otext').querySelectorAll('textarea')].map(t => [t.dataset.k, t.value])) }, $('textgo')); };
 $('suggest').onclick = () => go('suggest', { want: $('feel').value }, $('suggest'));
 
+// ---------- style edit: always makes a new file; the preview picture is drawn by the same code as the result ----------
+const YS = [['clean', '깔끔', '말하는 단어에 색'], ['news', '뉴스 자막', '큰 글자, 노란 칸'], ['doc', '흑백 다큐', '흑백에 빨강 하나'], ['steps', '번호 카드', '줄마다 큰 번호'], ['board', '화이트보드', '위는 칠판'], ['paper', '종이', '붙인 사진처럼'], ['swiss', '포스터', '흰 바탕, 빨강 하나'], ['dots', '망점 인쇄', '옛날 인쇄물처럼'], ['hud', '홀로그램', '파란 화면과 선']];
+const YBOX = ['board', 'paper', 'swiss', 'dots'], YPOS = [['top', '위'], ['mid', '가운데'], ['low', '아래']];
+let Y = null, yfile = '', ymade = '', yrun = 0, yt = 0, ykey = '', ythumb = '', ythumbs = 0;
+$('ypos').append(...YPOS.map(([k, n]) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => ychange({ pos: k }); return b; }));
+$('ylooks').append(...YS.map(([k, n, s]) => { const b = document.createElement('button'), i = new Image(), m = document.createElement('small'); i.alt = ''; i.removeAttribute('src'); m.textContent = s; b.append(i, n, m); b.onclick = () => { vid.pause(); ychange({ style: k, pos: k === 'doc' ? 'mid' : 'low' }); }; return b; }));
+function syncStyle(force) {
+  if (ymade) { const f = files.find(f => f.file === ymade); if (f) { ymade = ''; const m = $('msg').textContent; setTab('memo'); show(f); draw(); say(m); return; } }
+  $('yview').hidden = true; if (!cur || tab !== 'style') { $('yoff').hidden = true; return; } $('yall').hidden = !isVid(); $('yno').hidden = isVid(); if (!isVid()) return;
+  if (yfile !== cur.file) { yfile = cur.file; Y = { style: 'clean', title: '', typed: '', pos: 'low', cut: true, caps: true, lines: [], ...JSON.parse(JSON.stringify(cur.edit || {})) }; $('ytitle').value = Y.title; $('ytyped').value = Y.typed; ylist(); ythumb = ''; force = true; }
+  drawStyle(); if (force || !$('yview').dataset.ok) ykey = ''; $('yview').hidden = !vid.paused || !$('yview').dataset.ok; yframe();
+}
+function ychange(p) { Object.assign(Y, p); drawStyle(); yframe(true); }
+function ylist() {
+  $('ylines').replaceChildren(...Y.lines.map(x => {
+    const li = document.createElement('li'), c = document.createElement('input'), t = document.createElement('input'), m = document.createElement('small'); li.className = 'yl'; c.type = 'checkbox'; c.checked = x.keep; c.setAttribute('aria-label', '이 문장 넣기'); t.type = 'text'; t.value = x.text; t.setAttribute('aria-label', '문장'); li.classList.toggle('off', !x.keep); m.textContent = `${clock(x.a)} ~ ${clock(x.b)}${x.why ? ' · ' + x.why : ''}`;
+    c.onchange = () => { x.keep = c.checked; li.classList.toggle('off', !x.keep); ychange({}); }; t.oninput = () => { x.text = t.value; ychange({}); }; t.onfocus = () => { vid.pause(); vid.currentTime = (x.a + x.b) / 2; }; li.append(c, t, m); return li; }));
+}
+function drawStyle() {
+  if (!Y || tab !== 'style') return; const busy = job.state === 'running', spoken = Y.lines.length > 0;
+  $('hear').disabled = busy; $('hear').textContent = Y.heard ? '다시 받아쓰기' : '말 받아쓰고 자를 곳 찾기'; $('ytyped').hidden = spoken; $('ycutl').hidden = !spoken; $('ycut').checked = Y.cut; $('ycaps').checked = Y.caps;
+  $('yhow').textContent = spoken ? '체크를 풀면 그 말이 영상에서 빠져요. 같은 말을 다시 했으면 마지막 것만 골라 뒀어요.' : Y.heard ? '말소리를 찾지 못했어요. 아래에 글을 써 주세요.' : '영상에서 말을 하면 눌러 주세요. 말이 없으면 아래에 글을 쓰면 돼요.';
+  [...$('ylooks').children].forEach((b, i) => b.setAttribute('aria-pressed', YS[i][0] === Y.style)); [...$('ypos').children].forEach((b, i) => b.setAttribute('aria-pressed', YPOS[i][0] === Y.pos)); $('yposl').textContent = YBOX.includes(Y.style) ? '영상에서 보여 줄 쪽' : '글자 자리';
+  $('ygo').disabled = busy || (spoken && !Y.lines.some(x => x.keep)); $('ylen').textContent = '원본은 그대로 두고 새 파일을 만들어요. 영상에 이미 글자가 있으면 겹쳐 보일 수 있어요.';
+}
+function yframe(now) {      // the picture for this moment, when the video stands still
+  if (tab !== 'style' || !Y || !isVid()) return; if (!vid.paused) { $('yview').hidden = true; return; }
+  const body = { ...Y, file: cur.file, t: +vid.currentTime.toFixed(2) }, k = JSON.stringify([body, cur.v]); if (k === ykey) { if ($('yview').dataset.ok) $('yview').hidden = false; return; } ykey = k; clearTimeout(yt); const run = ++yrun;
+  yt = setTimeout(async () => { try { const r = await api('stylepic', { ...body, big: true }); if (run !== yrun || tab !== 'style') return; $('yview').src = 'data:image/jpeg;base64,' + r.jpg; $('yview').dataset.ok = 1; $('yview').hidden = !vid.paused; $('yoff').hidden = r.on; } catch { if (run === yrun) { $('yview').hidden = true; say('이 영상은 미리보기를 만들지 못했어요.', true); } } yfill(body); }, now === true ? 250 : 120);
+}
+async function yfill(body) {      // small pictures of every style, one after another
+  const { style, pos, ...rest } = body, k = JSON.stringify(rest); if (k === ythumb) return; ythumb = k; const run = ++ythumbs;
+  for (const [i, [s]] of YS.entries()) { try { const r = await api('stylepic', { ...rest, style: s, pos: s === 'doc' ? 'mid' : 'low' }); if (run !== ythumbs || tab !== 'style') { if (run === ythumbs) ythumb = ''; return; } $('ylooks').children[i].firstChild.src = 'data:image/jpeg;base64,' + r.jpg; } catch { return; } }
+}
+$('ytitle').oninput = () => ychange({ title: $('ytitle').value }); $('ytyped').oninput = () => ychange({ typed: $('ytyped').value }); $('ycut').onchange = () => ychange({ cut: $('ycut').checked }); $('ycaps').onchange = () => ychange({ caps: $('ycaps').checked });
+$('hear').onclick = () => go('listen', {}, $('hear')); $('ygo').onclick = () => go('style', { ...Y }, $('ygo'));
+
 // ---------- the text under the post ----------
 let pisig = '';
 function drawPost() {
@@ -531,14 +600,14 @@ function drawRefs() {
   }));
 }
 
-$('stage').onclick = e => { if (isVid()) vid.pause(); if (tab === 'color') return; if (tab === 'sub') { if (caps[sel]) { const r = $('stage').getBoundingClientRect(); setCap({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }); } return; } const r = $('stage').getBoundingClientRect(); setPin({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }); };
+$('stage').onclick = e => { if (isVid()) vid.pause(); if (tab === 'color' || tab === 'style') return; if (tab === 'sub') { if (caps[sel]) { const r = $('stage').getBoundingClientRect(); setCap({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }); } return; } const r = $('stage').getBoundingClientRect(); setPin({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }); };
 $('play').onclick = () => { if (vid.paused) { if (!editing && !$('text').value.trim()) setPin(null); vid.play(); } else vid.pause(); };
 vid.onplay = () => { $('play').textContent = '멈춤'; follow(true); tick(); }; vid.onpause = () => { $('play').textContent = '재생'; follow(true); };
 vid.onloadeddata = () => loading(false); pic.onload = () => loading(false); pic.onerror = () => loading(false); $('ovid').onloadeddata = () => follow(true);
 $('view').append(...VIEWS.map(([k, n]) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => setView(k); return b; }));
 vid.onerror = () => { loading(false); if (isVid() && vid.src) say('이 영상을 열지 못했어요.', true); };
 vid.ontimeupdate = vid.onseeked = sync;
-function sync() { follow(); timeCaps(); $('seek').value = vid.currentTime; $('time').textContent = clock(vid.currentTime) + (vid.duration ? ' / ' + clock(vid.duration) : ''); where(); }
+function sync() { follow(); timeCaps(); yframe(); $('seek').value = vid.currentTime; $('time').textContent = clock(vid.currentTime) + (vid.duration ? ' / ' + clock(vid.duration) : ''); where(); }
 function tick() { sync(); if (!vid.paused) requestAnimationFrame(tick); }
 $('seek').oninput = () => { vid.pause(); vid.currentTime = +$('seek').value; if (!editing && !$('text').value.trim()) setPin(null); };
 $('text').onfocus = () => { if (isVid()) vid.pause(); }; $('text').oninput = where;

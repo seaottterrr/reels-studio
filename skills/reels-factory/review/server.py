@@ -3,7 +3,7 @@ python3 server.py [port]   (REVIEW_ROOT = folder of finished videos)"""
 import os, sys, io, json, base64, mimetypes, re, subprocess, threading
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
-import feedback as fb, apply as ap, look, refs, subs, suggest, post
+import feedback as fb, apply as ap, look, refs, subs, suggest, post, style
 
 HERE = os.path.dirname(os.path.abspath(__file__)); PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 5188
 VID, IMG = (".mp4", ".mov"), (".jpg", ".jpeg", ".png")
@@ -32,6 +32,8 @@ def files():
             out.append({"file": p, "name": stem, "group": "파일창에서 연 것", "kind": "video" if ext.lower() in VID else "photo", "v": int(os.path.getmtime(src))})
     sts = look.states(); tips = ap.jload(suggest.IDEAS, {}); caps = ap.jload(post.STORE, {})
     for f in out: st = look.current(f["file"], sts.get(f["file"])) if f["file"] in sts else None; f["color"] = st["color"] if st else look.ZERO; f["raw"] = bool(st); f["subs"] = st.get("subs", []) if st else []; f["ideas"] = tips.get(f["file"])
+    made = ap.jload(style.STORE, {})
+    for f in out: f["edit"] = made.get(f["file"])
     for f in out: f["post"] = post.get(f["file"], caps)
     for f in out: b = ap.build_of(f["file"]); f["full"] = bool(b); f["text"] = ap.jload(ap.params_of(b), {}).get("text") if b else None; v = ap.versions(f["file"]); f["undo"] = len(v); f["old"] = v[-1] if v else ""
     return out
@@ -108,7 +110,7 @@ class App(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.ok_host(): return
         n = int(self.headers.get("Content-Length") or 0)
-        if n > 20000 or "application/json" not in self.headers.get("Content-Type", ""): self.close_connection = True; return self.reply({"error": "bad request"}, 400)
+        if n > 400000 or "application/json" not in self.headers.get("Content-Type", ""): self.close_connection = True; return self.reply({"error": "bad request"}, 400)
         try:
             d = json.loads(self.rfile.read(n)); act = urlparse(self.path).path
             num = lambda k, hi: None if d.get(k) is None else min(max(float(d[k]), 0), hi)
@@ -140,6 +142,13 @@ class App(BaseHTTPRequestHandler):
                     if act == "/api/post": post.put(d["file"], str(d["text"])); return self.reply({"ok": True})
                     return self.reply(post.export(d["file"]) or {"busy": True})
                 except OSError as e: return self.reply({"error": str(e)[:200]}, 500)
+            if act in ("/api/listen", "/api/style", "/api/stylepic"):
+                if d["file"] not in {f["file"] for f in files() if f["kind"] == "video"}: raise ValueError
+                if act == "/api/listen": return self.reply({"ok": style.listen(d["file"])})
+                o = style.clean(d)
+                if act == "/api/style": return self.reply({"ok": style.start(d["file"], o)})
+                try: jpg, on = style.preview(d["file"], o, num("t", 86400) or 0, 1080 if d.get("big") else 240); return self.reply({"jpg": base64.b64encode(jpg).decode(), "on": on})
+                except (RuntimeError, OSError, subprocess.SubprocessError) as e: return self.reply({"error": str(e)[-200:]}, 500)
             if act in ("/api/apply", "/api/undo"):
                 if d["file"] not in {f["file"] for f in files()}: raise ValueError
                 return self.reply({"ok": (ap.start if act == "/api/apply" else ap.undo)(d["file"])})
