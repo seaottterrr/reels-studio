@@ -14,8 +14,8 @@ button:hover { border-color:var(--dim); }
 button:disabled { opacity:.45; cursor:default; }
 :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 .main { background:var(--accent); border-color:var(--accent); color:var(--ink); font-weight:600; }
-header { padding:12px 16px; border-bottom:1px solid var(--line); }
-header select { width:100%; max-width:560px; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:9px 10px; min-height:42px; }
+header { display:flex; flex-wrap:wrap; gap:8px; padding:12px 16px; border-bottom:1px solid var(--line); }
+header select { flex:1 1 200px; min-width:0; max-width:560px; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:9px 10px; min-height:42px; }
 main { display:grid; gap:20px; padding:16px; max-width:1180px; margin:auto; }
 @media (min-width:820px) { main { grid-template-columns:minmax(280px,440px) minmax(320px,1fr); align-items:start; } .left { position:sticky; top:16px; } }
 .stage { position:relative; width:fit-content; max-width:100%; margin:auto; border-radius:10px; overflow:hidden; background:#000; cursor:crosshair; }
@@ -46,11 +46,18 @@ li.done .txt { color:var(--dim); }
 .send .main { width:100%; min-height:46px; }
 #msg { min-height:22px; margin:8px 0 0; font-size:14px; }
 .err { color:#ffa598; }
+#tip { margin:8px 0 0; color:#ffa598; font-size:14px; }
+.stage.ask { outline:3px solid var(--mark); outline-offset:3px; }
+#run { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:10px; }
+#step::before { content:""; display:inline-block; width:10px; height:10px; margin-right:9px; border-radius:50%; background:var(--accent); animation:p 1.2s ease-in-out infinite; }
+@keyframes p { 50% { opacity:.25; } }
+@media (prefers-reduced-motion:reduce) { #step::before { animation:none; } }
+#undo { width:100%; }
 [hidden] { display:none !important; }
 </style>
 </head>
 <body>
-<header><select id="pick" aria-label="볼 영상 고르기"></select></header>
+<header><select id="pick" aria-label="볼 영상 고르기"></select><button id="open">파일창에서 열기</button></header>
 <main>
   <section class="left">
     <div class="stage" id="stage"><video id="vid" playsinline preload="auto"></video><img id="pic" alt="" hidden><div class="pin" id="pin" hidden></div></div>
@@ -64,20 +71,24 @@ li.done .txt { color:var(--dim); }
   <section>
     <div class="where"><b id="at"></b><span id="spot"></span><button class="link" id="unpin" hidden>위치 지우기</button></div>
     <textarea id="text" aria-label="고칠 내용" placeholder="여기서 무엇을 바꿀까요?"></textarea>
+    <p id="tip" role="status" hidden></p>
     <div class="chips" id="chips"></div>
     <button class="main" id="add" disabled>메모 남기기</button>
     <h2 id="cnt">메모</h2>
     <ul id="list"></ul>
     <div class="send">
-      <button class="main" id="send" disabled>지시문 복사하기</button>
-      <p class="hint">복사한 뒤 클로드 대화창에 붙여 넣고 보내세요. "피드백 반영해줘"라고 직접 말해도 돼요.</p>
+      <button class="main" id="apply" disabled>바로 적용하기</button>
+      <div id="run" hidden><span id="step"></span><button id="stop">멈추기</button></div>
       <p id="msg" role="status"></p>
+      <button id="undo" hidden>이전 버전으로 되돌리기</button>
+      <p class="hint" id="can"></p>
+      <button class="link" id="send">대화창에 붙일 지시문 복사</button>
     </div>
   </section>
 </main>
 <script>
 const $ = id => document.getElementById(id), vid = $('vid'), pic = $('pic');
-let files = [], notes = [], cur = null, pin = null, editing = null, sig = '';
+let files = [], notes = [], cur = null, pin = null, editing = null, sig = '', job = { state: 'idle' }, was = '';
 const CH = ['더 밝게', '더 어둡게', '글자 크게', '글자 작게', '글자를 여기로', '이 장면 빼기', '더 천천히', '더 빠르게'];
 const clock = t => t == null ? '사진' : Math.floor(t / 60) + ':' + (t % 60).toFixed(1).padStart(4, '0');
 const isVid = () => cur && cur.kind === 'video';
@@ -90,11 +101,12 @@ async function api(path, body) {
 }
 async function refresh() {
   let s; try { s = await api('state'); } catch { say('리뷰 페이지가 꺼져 있어요. 클로드에게 "리뷰 페이지 열어줘"라고 말해 주세요.', true); return; }
+  showJob(s.job); delete s.job;
   const now = JSON.stringify(s); if (now === sig) return; sig = now;
   files = s.files; notes = s.notes; fillPick();
   const want = cur ? cur.file : decodeURIComponent(location.hash.slice(1));
   const f = files.find(f => f.file === want) || files.slice().sort((a, b) => b.v - a.v).find(f => f.kind === 'video') || files[0];
-  if (f && (!cur || f.file !== cur.file || f.v !== cur.v)) show(f, cur && f.file === cur.file);
+  if (f && (!cur || f.file !== cur.file || f.v !== cur.v)) show(f, cur && f.file === cur.file); else if (f) cur = f;
   draw();
 }
 function fillPick() {
@@ -107,7 +119,7 @@ function fillPick() {
 }
 function show(f, same) {
   const t = same ? vid.currentTime : 0; cur = f; $('pick').value = f.file; history.replaceState(null, '', '#' + encodeURIComponent(f.file));
-  const url = '/media/' + f.file.split('/').map(encodeURIComponent).join('/') + '?v=' + f.v;
+  const url = '/media?f=' + encodeURIComponent(f.file) + '&v=' + f.v;
   vid.hidden = !isVid(); pic.hidden = isVid(); $('bar').hidden = !isVid();
   if (isVid()) { vid.src = url; vid.onloadedmetadata = () => { $('seek').max = vid.duration; vid.currentTime = Math.min(t, vid.duration); }; pic.removeAttribute('src'); }
   else { vid.pause(); vid.removeAttribute('src'); vid.load(); pic.src = url; pic.alt = f.name; }
@@ -115,51 +127,84 @@ function show(f, same) {
   where();
 }
 function setPin(p) { pin = p; $('pin').hidden = !p; if (p) { $('pin').style.left = p.x * 100 + '%'; $('pin').style.top = p.y * 100 + '%'; } where(); }
+const needSpot = () => /여기|이쪽|이 자리/.test($('text').value) && !pin;
+function ask(on) { $('tip').hidden = !on; $('stage').classList.toggle('ask', on); $('tip').textContent = on ? '"여기"가 어디인지 위 화면에서 눌러 주세요. 동그라미가 생기면 저장할 수 있어요.' : ''; }
 function where() {
+  ask(needSpot());
   $('at').textContent = editing ? '메모 고치는 중' : isVid() ? clock(vid.currentTime) + ' 장면' : '이 사진';
-  $('spot').textContent = pin ? '위치 표시됨' : ''; $('unpin').hidden = !pin || !!editing;
-  $('add').textContent = editing ? '고친 내용 저장' : '메모 남기기'; $('add').disabled = !$('text').value.trim() || !cur;
+  $('spot').textContent = pin ? '위치 표시됨' : ''; $('unpin').hidden = !pin;
+  $('add').textContent = editing ? '고친 내용 저장' : '메모 남기기'; $('add').disabled = !$('text').value.trim() || !cur || needSpot(); applyBtn();
 }
 function btn(label, fn) { const b = document.createElement('button'); b.className = 'link'; b.textContent = label; b.onclick = fn; return b; }
 function draw() {
   const mine = notes.filter(n => cur && n.file === cur.file).sort((a, b) => (a.status === 'done') - (b.status === 'done') || (a.t || 0) - (b.t || 0));
-  const all = notes.filter(n => n.status === 'open').length;
   $('cnt').textContent = mine.length ? `이 ${isVid() ? '영상' : '사진'}의 메모 ${mine.length}개` : '아직 메모가 없어요';
-  $('send').disabled = !all; $('send').textContent = all ? `지시문 복사하기 (메모 ${all}개)` : '지시문 복사하기';
+  $('send').hidden = !notes.some(n => n.status === 'open'); applyBtn();
   $('list').replaceChildren(...mine.map(n => {
     const li = document.createElement('li'), done = n.status === 'done'; if (done) li.className = 'done';
     const go = document.createElement('button'); go.className = 'go'; go.title = '이 장면으로 가기';
     const at = document.createElement('span'); at.className = 'at'; at.textContent = (done ? '✓ ' : '') + clock(n.t);
-    const tx = document.createElement('span'); tx.className = 'txt'; tx.textContent = n.text; go.append(at, tx);
-    go.onclick = () => { if (n.t != null) { vid.pause(); vid.currentTime = n.t; } if (!editing) setPin(n.x == null ? null : { x: n.x, y: n.y }); };
+    const tx = document.createElement('span'); tx.className = 'txt'; tx.textContent = n.text + (n.x == null ? '' : ' (위치 표시됨)'); go.append(at, tx);
+    go.onclick = () => { if (n.t != null) { vid.pause(); vid.currentTime = n.t; } setPin(n.x == null ? null : { x: n.x, y: n.y }); };
     li.append(go);
     if (done) { const r = document.createElement('p'); r.className = 'reply'; r.textContent = n.reply ? '반영함: ' + n.reply : '반영함'; li.append(r); }
     const a = document.createElement('div'); a.className = 'acts';
     if (done) a.append(btn('다시 요청', () => act('reopen', { id: n.id })));
-    else a.append(btn('고치기', () => { editing = n.id; $('text').value = n.text; go.click(); where(); $('text').focus(); }));
+    else a.append(btn('고치기', () => { editing = n.id; $('text').value = n.text; go.click(); where(); $('stage').scrollIntoView({ block: 'nearest' }); }));
     a.append(btn('지우기', () => { if (editing === n.id) { editing = null; $('text').value = ''; } act('delete', { id: n.id }); }));
     li.append(a); return li;
   }));
 }
+const mineOpen = () => notes.filter(n => cur && n.file === cur.file && n.status === 'open').length;
+function applyBtn() {
+  const k = mineOpen() + (!editing && $('text').value.trim() ? 1 : 0), busy = job.state === 'running';
+  $('apply').disabled = !k || busy || needSpot(); $('apply').textContent = k ? `바로 적용하기 (메모 ${k}개)` : '바로 적용하기'; $('apply').hidden = busy;
+  $('undo').hidden = busy || !cur || !cur.undo;
+  $('can').textContent = !cur ? '' : isVid() && cur.full ? '글자 위치·크기, 밝기, 속도는 여기서 바로 바뀌어요. 다른 요청은 클로드가 고쳐요.' : isVid() ? '이 영상은 밝기와 속도만 바로 바뀌어요. 다른 요청은 클로드가 고쳐요.' : '사진은 클로드가 고쳐요.';
+}
+function showJob(j) {
+  job = j; const run = j.state === 'running', name = (j.file || '').split('/').pop().replace(/\.\w+$/, '');
+  $('run').hidden = !run; if (run) $('step').textContent = `${cur && j.file !== cur.file ? name + ': ' : ''}${j.step} ${Math.floor(j.sec / 60)}:${String(j.sec % 60).padStart(2, '0')}`;
+  if (was === 'running' && !run) {
+    if (j.state === 'done') say([j.count ? `${j.count}개 반영했어요. 영상을 확인해 보세요.` : '', j.need_spot ? `${j.need_spot}개는 "여기"가 어디인지 빠졌어요. 메모의 고치기를 누르고 화면에서 자리를 눌러 주세요.` : '', j.need_login ? `${j.need_login}개는 클로드가 고쳐야 하는데, 이 맥의 클로드 명령이 아직 로그인 전이에요. 터미널에서 claude 를 열어 로그인하거나, 아래 지시문을 복사해 대화창에 붙여 주세요.` : j.left > (j.need_spot || 0) ? `${j.left - (j.need_spot || 0)}개는 못 고쳤어요.` : '', j.text || ''].filter(Boolean).join(' '), !j.count);
+    else if (j.state === 'stopped') say('멈췄어요. 영상은 그대로예요.');
+    else if (j.state === 'failed') say('적용하지 못했어요. 영상은 그대로예요. ' + (j.text || ''), true);
+  }
+  was = j.state; applyBtn();
+}
 async function act(path, body) { try { await api(path, body); say(''); await refresh(); where(); return true; } catch { say('저장하지 못했어요. 다시 눌러 주세요.', true); return false; } }
 
 $('chips').append(...CH.map(c => { const b = document.createElement('button'); b.textContent = c; b.onclick = () => { if (isVid()) vid.pause(); const v = $('text').value.trim(); $('text').value = v ? v + ', ' + c : c; where(); }; return b; }));
-$('stage').onclick = e => { if (editing) return; if (isVid()) vid.pause(); const r = $('stage').getBoundingClientRect(); setPin({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }); };
-$('play').onclick = () => { if (vid.paused) { if (!editing) setPin(null); vid.play(); } else vid.pause(); };
+$('stage').onclick = e => { if (isVid()) vid.pause(); const r = $('stage').getBoundingClientRect(); setPin({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }); };
+$('play').onclick = () => { if (vid.paused) { if (!editing && !$('text').value.trim()) setPin(null); vid.play(); } else vid.pause(); };
 vid.onplay = () => { $('play').textContent = '멈춤'; tick(); }; vid.onpause = () => $('play').textContent = '재생';
 vid.onerror = () => { if (isVid() && vid.src) say('이 영상을 열지 못했어요.', true); };
 vid.ontimeupdate = vid.onseeked = sync;
 function sync() { $('seek').value = vid.currentTime; $('time').textContent = clock(vid.currentTime) + (vid.duration ? ' / ' + clock(vid.duration) : ''); where(); }
 function tick() { sync(); if (!vid.paused) requestAnimationFrame(tick); }
-$('seek').oninput = () => { vid.pause(); vid.currentTime = +$('seek').value; if (!editing) setPin(null); };
+$('seek').oninput = () => { vid.pause(); vid.currentTime = +$('seek').value; if (!editing && !$('text').value.trim()) setPin(null); };
 $('text').onfocus = () => { if (isVid()) vid.pause(); }; $('text').oninput = where;
 $('text').onkeydown = e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !$('add').disabled) $('add').click(); };
 $('unpin').onclick = () => setPin(null);
 $('pick').onchange = () => { show(files.find(f => f.file === $('pick').value)); draw(); };
 $('add').onclick = async () => {
   const text = $('text').value.trim(); $('add').disabled = true;
-  const ok = editing ? await act('edit', { id: editing, text }) : await act('add', { file: cur.file, t: isVid() ? +vid.currentTime.toFixed(2) : null, text, x: pin && pin.x, y: pin && pin.y });
+  const ok = editing ? await act('edit', { id: editing, text, x: pin && pin.x, y: pin && pin.y, t: isVid() ? +vid.currentTime.toFixed(2) : null }) : await act('add', { file: cur.file, t: isVid() ? +vid.currentTime.toFixed(2) : null, text, x: pin && pin.x, y: pin && pin.y });
   if (ok) { editing = null; $('text').value = ''; setPin(null); } where();
+};
+$('apply').onclick = async () => {
+  const file = cur.file; $('apply').disabled = true;
+  if (!editing && $('text').value.trim()) { await $('add').onclick(); if ($('text').value.trim()) return; }
+  vid.pause(); try { const r = await api('apply', { file }); if (!r.ok) throw 0; was = 'running'; say(''); } catch { say('적용을 시작하지 못했어요. 다시 눌러 주세요.', true); }
+  refresh();
+};
+$('stop').onclick = () => act('stop', {});
+$('undo').onclick = async () => { $('undo').disabled = true; try { const r = await api('undo', { file: cur.file }); say(r.ok ? '이전 버전으로 되돌렸어요.' : '되돌리지 못했어요.', !r.ok); await refresh(); } catch { say('되돌리지 못했어요.', true); } $('undo').disabled = false; };
+$('open').onclick = async () => {
+  $('open').disabled = true; say('');
+  try { const r = await api('open', {}); if (r.file) { await refresh(); const f = files.find(f => f.file === r.file); if (f) { show(f); draw(); } } }
+  catch { say('파일을 열지 못했어요. mp4, mov, jpg, png 파일만 열 수 있어요.', true); }
+  $('open').disabled = false;
 };
 $('send').onclick = async () => {
   const open = notes.filter(n => n.status === 'open'), by = {}; open.forEach(n => (by[n.file] = by[n.file] || []).push(n));
@@ -173,7 +218,7 @@ document.onkeydown = e => {
   if (e.code === 'Space') { e.preventDefault(); $('play').click(); }
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { vid.pause(); vid.currentTime += (e.key === 'ArrowLeft' ? -1 : 1) / 30; }
 };
-refresh(); setInterval(refresh, 3000);
+refresh(); setInterval(refresh, 1500);
 </script>
 </body>
 </html>

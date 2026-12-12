@@ -9,7 +9,7 @@ spec = {
   "word_size": 40, "word_at": 1.2, "word_every": 0.8, "word_font": "Pretendard-SemiBold.otf",
   "word_blink": [[0, 0.2]]                 # optional: on-windows (s) after each word's start, then gone
   "text_end": 10.0,                                                 # optional: all text gone from here, clean picture to the end
-  "word_swap": true,                                                # optional: one spot, next word replaces the last with no gap (x null = centred)
+  "word_swap": true,                                                # optional: one spot, next word replaces the last with no gap (x null = centred on "word_cx", default middle)
 }                                                                   # without either the words stay and pile up
 Fonts from reels-kit/assets/fonts. Output keeps the input length; silent stereo track added (music in the app).
 """
@@ -45,7 +45,8 @@ def word_pngs(spec, tmp):
     f = ImageFont.truetype(f"{FD}/{spec.get('word_font', 'Pretendard-SemiBold.otf')}", spec.get("word_size", 40)); out = []
     for i, (t, x, y) in enumerate(spec["words"]):
         im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-        if x is None: x = (W - d.textlength(t, font=f)) / 2
+        if x is None:       # centred on word_cx (default: middle), kept inside the frame
+            w = d.textlength(t, font=f); x = min(max((spec.get("word_cx") or W / 2) - w / 2, 40), W - 40 - w)
         d.text((x, y), t, font=f, fill="white")
         p = f"{tmp}/word{i}.png"
         for _ in range(spec.get("word_shadow", 1)): im = shadowed(im, 6, 0.75)   # raise on bright backgrounds
