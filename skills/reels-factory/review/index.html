@@ -21,8 +21,16 @@ main { display:grid; gap:20px; padding:16px; max-width:1180px; margin:auto; }
 .stage { position:relative; width:fit-content; max-width:100%; margin:auto; border-radius:10px; overflow:hidden; background:#000; cursor:crosshair; }
 .stage video, .stage img { display:block; max-width:100%; max-height:62vh; }
 .pin { position:absolute; width:14px; height:14px; margin:-7px 0 0 -7px; border:2px solid var(--mark); border-radius:50%; box-shadow:0 0 0 1px #000a, inset 0 0 0 1px #000a; pointer-events:none; }
-.pair { display:flex; gap:8px; justify-content:center; }
+.pair { position:relative; display:flex; gap:8px; justify-content:center; }
 .pair.two .stage { margin:0; flex:0 1 auto; min-width:0; }
+#big { position:absolute; right:0; top:0; z-index:3; background:#1e2225e6; }
+body.big { overflow:hidden; }
+body.big .left, body.big.color .left { position:fixed; inset:0; z-index:10; display:flex; flex-direction:column; padding:10px 12px; background:var(--bg); }
+body.big .pair { flex:1; min-height:0; align-items:center; }
+body.big .stage, body.big.color .stage { max-height:100%; }
+body.big .stage video, body.big .stage img, body.big.color .stage video, body.big.color .stage img { max-height:calc(100vh - 84px); max-height:calc(100dvh - 84px); }
+body.big.cmp .stage video, body.big.cmp .stage img { max-height:calc(100dvh - 134px); }
+body.big .left .hint { display:none; }
 .stage.old { cursor:default; }
 .tag { position:absolute; left:8px; bottom:8px; background:#000b; color:#fff; border-radius:6px; padding:2px 8px; font-size:13px; pointer-events:none; }
 .load { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:10px; background:#000a; color:#fff; font-size:14px; }
@@ -95,6 +103,7 @@ li.done .txt { color:var(--dim); }
 <main>
   <section class="left">
     <div class="pair" id="pair">
+    <button id="big" aria-pressed="false">크게</button>
     <div class="stage old" id="oldbox" hidden><video id="ovid" playsinline muted preload="auto"></video><img id="opic" alt="수정 전" hidden><span class="tag">수정 전</span></div>
     <div class="stage" id="stage"><video id="vid" playsinline preload="auto"></video><img id="pic" alt="" hidden><div class="pin" id="pin" hidden></div><span class="tag" id="now" hidden>지금</span><div class="load" id="load" role="status" hidden><i></i>불러오는 중</div></div>
     </div>
@@ -205,7 +214,7 @@ function loading(on, keep) {
 const VIEWS = [['now', '지금'], ['old', '수정 전'], ['two', '나란히']];
 function setView(v = view) {
   if (!cur || !cur.old) v = 'now'; view = v; const on = v !== 'now', url = cur && cur.old ? `/media?old=1&f=${encodeURIComponent(cur.file)}&v=${cur.old}` : '';
-  $('cmpbar').hidden = !url; $('oldbox').hidden = !on; $('stage').hidden = v === 'old'; $('now').hidden = v !== 'two'; $('pair').classList.toggle('two', v === 'two');
+  $('cmpbar').hidden = !url; document.body.classList.toggle('cmp', !!url); $('oldbox').hidden = !on; $('stage').hidden = v === 'old'; $('now').hidden = v !== 'two'; $('pair').classList.toggle('two', v === 'two');
   [...$('view').children].forEach((b, i) => b.setAttribute('aria-pressed', VIEWS[i][0] === v));
   if (on && url !== osrc) { osrc = url; $('ovid').hidden = !isVid(); $('opic').hidden = isVid(); if (isVid()) { $('ovid').src = url; $('opic').removeAttribute('src'); } else { $('ovid').removeAttribute('src'); $('opic').src = url; } }
   follow(true);
@@ -385,6 +394,8 @@ $('apply').onclick = async () => {
 };
 $('stop').onclick = () => act('stop', {});
 $('undo').onclick = async () => { $('undo').disabled = true; try { const r = await api('undo', { file: cur.file }); say(r.ok ? '이전 버전으로 되돌렸어요.' : '되돌리지 못했어요.', !r.ok); await refresh(); } catch { say('되돌리지 못했어요.', true); } $('undo').disabled = false; };
+function big(on) { document.body.classList.toggle('big', on); $('big').textContent = on ? '작게' : '크게'; $('big').setAttribute('aria-pressed', on); }
+$('big').onclick = () => big(!document.body.classList.contains('big'));
 $('reload').onclick = async () => {
   const b = $('reload'); b.disabled = true; b.textContent = '불러오는 중'; vid.pause(); nonce = '&r=' + Date.now(); sig = osrc = '';
   try { const s = await api('state'), f = cur && s.files.find(f => f.file === cur.file); if (f) show(f, true); else cur = null; await refresh(); const m = isVid() ? vid : pic, ready = () => isVid() ? vid.readyState >= 2 : pic.complete; for (let i = 0; i < 100 && (i < 4 || !ready()) && !(m.error); i++) await new Promise(r => setTimeout(r, 100)); say(`새로 불러왔어요. 영상과 사진 ${files.length}개.`); } catch { say('새로 불러오지 못했어요.', true); }
@@ -404,6 +415,7 @@ $('send').onclick = async () => {
   say('복사했어요. 클로드 대화창에 붙여 넣으세요.');
 };
 document.onkeydown = e => {
+  if (e.key === 'Escape') return big(false);
   if (!isVid() || /TEXTAREA|SELECT|BUTTON|INPUT/.test(e.target.tagName)) return;
   if (e.code === 'Space') { e.preventDefault(); $('play').click(); }
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { vid.pause(); vid.currentTime += (e.key === 'ArrowLeft' ? -1 : 1) / 30; }
