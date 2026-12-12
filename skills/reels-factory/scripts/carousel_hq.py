@@ -42,7 +42,7 @@ def find(clip, dirs):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("plan"); ap.add_argument("--end", default=""); ap.add_argument("--out", default=""); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("plan"); ap.add_argument("--end", default=""); ap.add_argument("--end-cut", type=int, default=-1, help="마지막 장 배경으로 쓸 컷 번호(0부터)"); ap.add_argument("--out", default=""); a = ap.parse_args()
     P = load_json(a.plan, {}); foot, name = P["footage"], P["name"]; wd = os.path.join(work_dir(foot), name); caps = os.path.join(wd, "caps")
     out = a.out or os.path.join(foot, "완성", f"{name}_캐러셀_HQ"); os.makedirs(out, exist_ok=True)
     rules = load_json(os.path.join(HERE, "..", "styles", "presets.json"), {}).get("rules", {}); G = P.get("grade") or {}; look = G.get("look", "travel")
@@ -87,7 +87,7 @@ def main():
         cap = Image.open(os.path.join(caps, f"{round((s + e) / 2 * FPS):05d}.png")).convert("RGBA").crop((0, cut[5], W, cut[5] + H)); im = im.convert("RGBA"); im.alpha_composite(cap); no += 1
         im.convert("RGB").save(os.path.join(out, f"{no:02d}.jpg"), quality=98, subsampling=0); print(f"{no:02d}.jpg  {at:.2f}s  {txt[:50]}", flush=True)
     if a.end:
-        bg, _ = stills(cuts[-1], cuts[-1][0] + 0.1, cuts[-1][0] + 0.5); no += 1; fonts = load_json(os.path.join(HERE, "..", "styles", "presets.json"), {}).get("fonts", {}); style = (P.get("titles") or [{}])[0].get("style", "caveat")
+        bg, _ = stills(cuts[a.end_cut], cuts[a.end_cut][0] + 0.1, cuts[a.end_cut][0] + 0.5); no += 1; fonts = load_json(os.path.join(HERE, "..", "styles", "presets.json"), {}).get("fonts", {}); style = (P.get("titles") or [{}])[0].get("style", "caveat")
         C.end_slide(bg, a.end.split("|"), os.path.join(FONT_DIR, fonts.get(style, style)), os.path.join(out, f"{no:02d}.jpg")); print(f"{no:02d}.jpg  마지막 장")
 
 

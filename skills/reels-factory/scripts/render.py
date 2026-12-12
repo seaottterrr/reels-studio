@@ -4,6 +4,8 @@ plan.json 형식 (시간 단위: 완성본 초)
 {
  "name": "bangkok1_v6",
  "footage": "/Users/.../bangkok1",            # 영상 폴더 (library.json 이 있으면 날짜·사용기록에 씀)
+ "cuts 의 x": "가로 클립에서 보여 줄 자리 0(왼쪽)~1(오른쪽), 기본 0.5",
+ "originals": "(선택) 4K 원본 폴더 — 같은 이름이 있으면 먼저 씀",
  "output": "(선택) 완성 파일 경로",               # 기본: <footage>/완성/<name>.mp4
  "cuts": [{"clip": "IMG_3851", "dur": 3.0, "start": 7.8, "zoom": 0.035}],   # start: 원본 초(0~1이면 비율)
  "main": [{"start": 0, "end": 3, "style": "write", "color": "#FFF4D6", "stroke_color": "#000000",
@@ -114,6 +116,14 @@ def place(cv, im, cx, cy, a=1.0, s=1.0):
     if im.width > 0 and im.height > 0: cv.alpha_composite(im, (x, y))
 
 
+def find_clip(clip, *dirs):
+    """클립 파일 찾기. plan 에 "originals": 폴더 가 있으면 거기(아이폰 4K 원본)를 먼저 본다."""
+    for d in filter(None, dirs):
+        for f in sorted(os.listdir(d)):
+            if os.path.splitext(f)[0] == clip and f.lower().endswith((".mov", ".mp4", ".m4v")): return os.path.join(d, f)
+    sys.exit(f"{clip} 파일을 찾을 수 없어요")
+
+
 # ---------- main ----------
 def main():
     plan_path = os.path.abspath(sys.argv[1]); qc_only = "--qc-only" in sys.argv
@@ -135,10 +145,7 @@ def main():
     # cuts -> timeline
     cuts, t = [], 0.0
     for c in P["cuts"]:
-        path = os.path.join(footage, c["clip"] + ".MOV")
-        if not os.path.exists(path):
-            cand = [f for f in os.listdir(footage) if os.path.splitext(f)[0] == c["clip"]]
-            path = os.path.join(footage, cand[0])
+        path = find_clip(c["clip"], P.get("originals"), footage)
         info = lib["clips"].get(c["clip"]) or probe(path)
         d = info["duration"]; st = c.get("start", 0.35); L = c["dur"]
         ss = st if st >= 1 else d * st
@@ -171,7 +178,8 @@ def main():
                     post = "cas=0.25,"
                 if c.get("sharpen") is not None: post = f"cas={float(c['sharpen']):.2f},"
                 print(f"[화질] {c['clip']} {w0}x{h0} 확대 {f:.2f}배 블록 {bk:.2f} → {(pre + post).rstrip(',')}", flush=True)
-        cuts.append(dict(clip=c["clip"], path=path, ss=ss, L=L, t0=t, t1=t + L, zoom=c.get("zoom"), created=created, top=top, level=lv, pre=pre, post=post))
+        cuts.append(dict(clip=c["clip"], path=path, ss=ss, L=L, t0=t, t1=t + L, zoom=c.get("zoom"), created=created, top=top, level=lv, pre=pre, post=post,
+                         x=c["x"] if isinstance(c.get("x"), (int, float)) else 0.5))
         t += L
     TOTAL = round(t, 3)
 
@@ -400,7 +408,7 @@ def main():
             import lumafix
             ys = []
             for c in cuts:
-                ch = (f"{c.get('pre', '')}scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
+                ch = (f"{c.get('pre', '')}scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920:(iw-ow)*{c['x']}:(ih-oh)/2,"
                       + (c["grade"] + "," if c.get("grade") else "") + c.get("post", "")).rstrip(",")
                 ys.append(lumafix.measure_chain(c["path"], c["ss"], c["L"], ch))
             gs, want = lumafix.gammas_for(ys)
@@ -424,7 +432,7 @@ def main():
                             + (f"scale=w='1080*(1+0.05*t/{L})':h='960*(1+0.05*t/{L})':eval=frame,crop=1080:960," if RULES.get("auto_zoom", True) else "") + f"{g}"
                             f"trim=duration={L},setpts=PTS-STARTPTS[tp{i}];[tp{i}][bt{i}]vstack=inputs=2,format=yuv420p[v{i}]")
                 vl.append(f"[v{i}]"); continue
-            filt.append(f"[{i}:v]{c.get('pre', '')}scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,fps={FPS},setsar=1,"
+            filt.append(f"[{i}:v]{c.get('pre', '')}scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920:(iw-ow)*{c['x']}:(ih-oh)/2,fps={FPS},setsar=1,"
                         + (level.fix_filter(c["level"]) + "," if c.get("level") else "")
                         + (f"scale=w='1080*(1+{z}*t/{L})':h='1920*(1+{z}*t/{L})':eval=frame:flags=lanczos,crop=1080:1920," if z else "")
                         + (c["grade"] + "," if c.get("grade") else "") + c.get("post", "") +
@@ -442,7 +450,7 @@ def main():
             al.append(f"[a{i}]")
         filt.append("".join(v + a for v, a in zip(vl, al)) + f"concat=n={n}:v=1:a=1[vc][ac]")
         ci = n; inputs += ["-framerate", str(FPS), "-i", os.path.join(capdir, "%05d.png")]
-        filt.append(f"[vc][{ci}:v]overlay=0:0:eof_action=pass,format=yuv420p,fade=t=out:st={TOTAL-0.4}:d=0.4[vout]")
+        filt.append(f"[vc][{ci}:v]overlay=0:0:eof_action=pass,format=yuv420p" + ("" if P.get("fade_out") is False else f",fade=t=out:st={TOTAL-0.4}:d=0.4") + "[vout]")   # plan "fade_out": false → 반복 재생용
         for i in sorted(top_idx, key=top_idx.get):            # 위 화면 영상들 (짧으면 반복)
             inputs += ["-stream_loop", "-1", "-ss", f"{cuts[i]['top']['ss']:.3f}", "-t", f"{cuts[i]['L']:.3f}", "-i", cuts[i]["top"]["path"]]
         mix = ["[ac]"]; nxt = ci + 1 + len(top_idx)

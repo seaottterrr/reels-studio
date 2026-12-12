@@ -22,6 +22,11 @@ LOOKS = {   # 목표 밝기, 대비(표준편차), 채도, 따뜻함(R/B 비율 
                    extra="huesaturation=colors=g+y:saturation=-0.45:hue=-6:strength=1.5,"
                          "huesaturation=colors=c+b:saturation=-0.18,"
                          "curves=r='0/0 0.25/0.185 0.5/0.49 0.8/0.82 1/0.96':g='0/0 0.25/0.195 0.5/0.49 0.8/0.82 1/0.97':b='0/0.012 0.25/0.21 0.5/0.5 0.8/0.84 1/1'"),
+    # 알프스 (2026-12-13 사용자 지정: 스위스 풍경은 더 밝고 화사하고 또렷하게). 그늘을 열고 하늘·풀색을 살리되 눈·구름의 흰색은 날리지 않는다.
+    "alps":   dict(luma=0.55, std=0.23, sat=0.34, warm=0.99, vign=False,
+                   extra="curves=all='0/0 0.12/0.125 0.3/0.345 0.55/0.615 0.8/0.845 0.93/0.945 1/0.99',"
+                         "vibrance=intensity=0.22,"
+                         "huesaturation=colors=r:saturation=-0.2,huesaturation=colors=b+c:saturation=0.08:intensity=-0.03"),
 }
 
 
