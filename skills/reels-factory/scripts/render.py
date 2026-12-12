@@ -278,6 +278,7 @@ def main():
         sc = min(1.0, 940 / im.width)
         if sc < 1: im = im.resize((int(im.width * sc), int(im.height * sc)), Image.LANCZOS)
         main_r.append(dict(kind="title", hold=tt.get("_hold"), start=tt["start"], end=tt["end"], eff=tt.get("effect", "stamp"), Y=tt.get("y", 520),
+                           **({"X": tt["left"] + im.width / 2} if tt.get("left") is not None else {}),   # 왼쪽 맞춤 (plan "safe": false 일 때)
                            imgs=[[im, 0]], label=f"제목 '{tt['text'][:10]}'"))
 
     K = S["sticker"]
