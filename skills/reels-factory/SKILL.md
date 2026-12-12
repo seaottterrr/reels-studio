@@ -126,7 +126,7 @@ description: 레퍼런스 릴스 하나의 스타일(컷 속도, 자막 모양·
   - **게시 전 수평 눈 확인 필수 (사용자 규칙, 2026-12-05).** 자동 맞춤은 데크 판자·난간·길 같은 원근 선에 속아 반듯한 화면을 오히려 기울일 수 있다(다합 IMG_3359: +7.8도 잘못 돌림). 렌더 뒤 `python3 scripts/levelcheck.py <plan.json>` → `릴스작업/<이름>/level_check.jpg` 를 보고, 바다·호수 수평선은 크게 잘라서 빨간 기준선과 나란한지 본다. 틀린 컷은 `level` 에 각도(화면이 시계 방향으로 기운 만큼 +, 수평선이 오른쪽으로 올라가면 −) 또는 false 를 적고 다시 렌더.
 - **화질 보정 자동 (사용자 규칙, 2026-12-05)**: render.py 가 컷마다 `scripts/srcq.py` 로 원본을 재서, 세로로 자르며 1.15배 넘게 늘어나는 컷(가로 영상 등)은 잡티 줄이기(hqdn3d) → 고품질 확대(lanczos) → 선명하게(cas), 블록 깨짐이 보이면 deblock 을 건다. 컷에 `"enhance": false` 로 끔, `"sharpen": 0.4` 로 세기 지정. 원본만 따로 보려면 `python3 scripts/srcq.py <plan.json>`.
 - **색감 기본은 'cine' (영화 색감, 사용자 지정 2026-12-05, refs/영화색감_marissa)**: plan `grade: {"look": "cine", "strength": 0.8}`. 깊은 검정·강한 대비·낮은 채도·올리브 초록·차가운 밝은 곳. 아주 밝거나 밤 장면은 전후 프레임을 비교해 본다. 'film'(대비·채도 낮춤+비네트)은 화질이 낮아 보여서 기본으로 쓰지 않는다.
-- **화질**: 완성본마다 `python3 scripts/quality.py <파일·폴더>` (✗ 있으면 다시). 4:5 캐러셀 묶음은 `python3 scripts/carousel.py <plan.json> --slides N --end "줄1|줄2"`.
+- **화질**: 완성본마다 `python3 scripts/quality.py <파일·폴더>` (✗ 있으면 다시). 4:5 캐러셀 묶음은 `python3 scripts/carousel_hq.py <plan.json> --end "줄1|줄2"` (render.py 뒤에, 원본에서 바로 만들어 화질이 가장 좋다; 기울기 보정 `level` 컷이 있으면 `carousel.py`).
 - **자막 모양은 게시물마다 다르게** (사용자 규칙): plan 에 `_caption_style` 로 무엇을 썼는지 적고, 앞 게시물과 다른 글꼴·배치·크기를 고른다.
 - **숫자 리스트형은 가끔만** (사용자 규칙 2026-12-06): "7 things / top 5 / 01/07 카운터" 구조는 2~3주에 한 편까지. 제목을 숫자로 정하지 말고 장소·행동·느낌으로 짓는다.
 - **'diary'·'journal' 같은 말은 쓰지 않는다** (사용자 규칙 2026-12-06): 화면 자막·캡션·해시태그(#traveldiary 포함) 모두. 장소+느낌으로 짓는다.
