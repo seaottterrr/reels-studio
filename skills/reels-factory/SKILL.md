@@ -86,8 +86,12 @@ description: 레퍼런스 릴스 하나의 스타일(컷 속도, 자막 모양·
 - `성과기록.csv`: 사용자가 조회수·저장·새팔로워를 적으면 다음 캡션이 가장 잘된 릴스의 훅 말투를 따른다.
 실제 업로드 예약과 DM 발송은 하지 않는다(사람이 하거나, 사용자가 Meta 공식 Graph API 를 직접 연결해야 한다). DM 초안은 사람이 읽고 보낸다.
 
+### 리뷰 페이지 (사용자가 화면에서 고칠 곳을 찍어 지시)
+- "리뷰 페이지 열어줘" → `preview_start` 로 `review` 를 켠다(없으면 `python3 review/server.py`, http://localhost:5188).
+- "피드백 반영해줘" → `python3 review/feedback.py list` → 메모마다 `shot <id> <그림.jpg>` 로 장면을 **보고** → 고쳐서 같은 파일 이름으로 다시 만들기 → 확인한 것만 `done <id> "바뀐 내용"`. 자세한 것: `review/GUIDE.md`.
+
 ### 한 문장 + 단어 흩뿌리기
-`python3 scripts/word_scatter.py <in.mp4> <out.mp4> spec.json` — 위쪽 세리프 미완성 문장(정체·이탤릭 섞기) + 작은 단어가 하나씩 한 번 나타나 0.2초 뒤 사라짐(`"word_blink": [[0,0.2]]`, 사용자 선호; 빼면 쌓여서 남음). 고정 한 컷 8~10초용. 예시 spec: `refs/한문장_단어흩뿌리기/example_spec.json`.
+`python3 scripts/word_scatter.py <in.mp4> <out.mp4> spec.json` — 위쪽 세리프 미완성 문장(정체·이탤릭 섞기) + 작은 단어가 문장 아래 한 자리에서 글자만 교체됨(`"word_swap": true`, x는 null=가운데, 사용자 선호). `"text_end"` 초부터 글자를 모두 없애고 깨끗한 화면으로 끝냄. `word_blink`=짧게 나왔다 사라짐, 둘 다 빼면 쌓여서 남음. 고정 한 컷 8~10초용. 예시 spec: `refs/한문장_단어흩뿌리기/example_spec.json`.
 
 ### 움직이는 그래픽 얹기 (완성본 위에, 필요할 때만)
 `python3 overlays.py <완성.mp4> <출력.mp4> <효과.json>` — 형식은 overlays.py 맨 위 설명. 레퍼런스 refs/클로드편집_오버레이기능.

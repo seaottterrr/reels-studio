@@ -1,0 +1,15 @@
+{
+ "name": "피드백페이지_ahotjay",
+ "source": "https://www.instagram.com/reel/DfO5eQ1yjJi/ (ahot_jay) — _ku_s__ 저장 목록에서, 브라우저로만 봄",
+ "measured": {
+  "length_s": 51.1
+ },
+ "idea": "영상 보다가 멈추고 메모 → JSON 저장 → '피드백 반영해줘' → 반영 항목 체크. 처음엔 메모만, 불편한 걸 하나씩 추가",
+ "style": {
+  "format": "방 안 토킹헤드 + 모니터 화면 촬영",
+  "subtitle": "아래쪽 연노랑 굵은 고딕 + 어두운 테두리",
+  "label": "위쪽 연노랑 상자 한 줄",
+  "inserts": "머리 위 일러스트 스티커(필름, 메모, 노트북)"
+ },
+ "ours": "review/ 폴더 (화면 위치 표시와 사진 메모를 더함)"
+}
