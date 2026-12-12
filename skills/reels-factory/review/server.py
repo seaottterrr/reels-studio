@@ -31,7 +31,7 @@ def files():
             out.append({"file": p, "name": stem, "group": "파일창에서 연 것", "kind": "video" if ext.lower() in VID else "photo", "v": int(os.path.getmtime(src))})
     sts = look.states()
     for f in out: st = look.current(f["file"], sts.get(f["file"])) if f["file"] in sts else None; f["color"] = st["color"] if st else look.ZERO; f["raw"] = bool(st)
-    for f in out: f["full"] = bool(ap.build_of(f["file"])); f["undo"] = len(ap.versions(f["file"]))
+    for f in out: f["full"] = bool(ap.build_of(f["file"])); v = ap.versions(f["file"]); f["undo"] = len(v); f["old"] = v[-1] if v else ""
     return out
 
 
@@ -74,13 +74,16 @@ class App(BaseHTTPRequestHandler):
         u = urlparse(self.path); path = u.path
         if path == "/": return self.reply(open(f"{HERE}/index.html", "rb").read(), ctype="text/html; charset=utf-8")
         if path == "/api/state": return self.reply({"files": files(), "notes": fb.load(), "job": ap.status()})
-        if path == "/media": q = parse_qs(u.query); return self.media(q.get("f", [""])[0], "raw" in q)
+        if path == "/media": q = parse_qs(u.query); return self.media(q.get("f", [""])[0], "raw" in q, "old" in q)
         self.reply({"error": "not found"}, 404)
 
-    def media(self, rel, raw=False):
+    def media(self, rel, raw=False, old=False):
         p = os.path.realpath(os.path.join(fb.ROOT, rel))
         if not (p.startswith(fb.ROOT + os.sep) or rel in ap.jload(OPENED, [])) or not p.lower().endswith(VID + IMG) or not os.path.isfile(p): return self.reply({"error": "not found"}, 404)
         if raw and look.current(rel): p = look.raw(rel)      # same picture without the colour, for the preview
+        if old:      # the version before the last change, for comparing
+            v = ap.versions(rel); p = os.path.join(ap.slot(rel), v[-1], os.path.basename(rel)) if v else ""
+            if not os.path.isfile(p): return self.reply({"error": "not found"}, 404)
         size = os.path.getsize(p); a, b, code = 0, size - 1, 200
         m = re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range", ""))
         if m and (m[1] or m[2]):
