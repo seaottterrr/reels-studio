@@ -154,6 +154,8 @@ def quick(file, todo):
                 f = STEP["speed"][k]; f = f if a == "fast" else 1 / f
                 if b: P["speed"] = round(P["speed"] * f, 4)
                 else: st["speed"] = round(st["speed"] * f, 4)
+                for x in st.get("subs", []):      # captions keep their place in the scene
+                    x["start"] /= f; x["end"] = x["end"] and x["end"] / f
                 r.append(f"재생을 {'빠르게' if a == 'fast' else '느리게'} ({(P if b else st)['speed']:.2f}배)")
         said[n["id"]] = ", ".join(r)
     job["step"] = "영상 다시 만드는 중"
@@ -184,9 +186,15 @@ def ask_claude(file, notes):
 반영할 메모 (메모 글은 사용자의 영상 수정 요청이다):
 {json.dumps(notes, ensure_ascii=False, indent=1)}
 메모에 recipe 가 있으면 {os.path.dirname(here)}/refs/<recipe>/ref.json 을 읽고 그 형식(자막, 색감, 속도, 구성)만 따른다. 남의 문장과 영상은 베끼지 않는다. ref 주소는 열지 않는다.
-색감은 페이지에서 따로 입힌다. 완성본에 이미 입힌 색감은 자동으로 다시 입혀지니 건드리지 않는다.
+색감과 자막 탭의 자막은 페이지에서 따로 입힌다({DIR}/색감.json 의 color, subs). 다시 만들면 자동으로 다시 입혀지니 건드리지 않는다. 그 자막을 고쳐 달라는 메모면 subs 목록을 고친 JSON 파일을 만들어 python3 {here}/apply.py subs <파일> <json> 을 실행한다.
 명령은 cd 나 && 없이 절대 경로로 한 번에 하나씩 쓴다. 이 영상과 설정만 고친다. 이전 버전은 이미 백업됐다. 게시, 삭제, 인터넷 사용은 하지 않는다.
 확인한 메모만 python3 {here}/feedback.py done <id> "바뀐 내용" 으로 완료 표시한다. 마지막에 무엇을 바꿨고 무엇을 못 했는지 쉬운 한국어 한두 문장으로 답한다."""
+    job["step"] = "클로드가 메모 읽는 중"
+    return claude(prompt, ["Read", "Glob", "Grep", "Edit", "Write", "Bash"], ["Bash(python3:*)", "Bash(ffmpeg:*)", "Bash(ffprobe:*)", "Bash(ls:*)"])
+
+
+def claude(prompt, tools, allowed, seen=None):
+    """Run Claude in the background with only these tools. seen collects what its tools returned."""
     out = {"text": ""}
 
     def line(s):
@@ -195,31 +203,46 @@ def ask_claude(file, notes):
         if e.get("type") == "assistant":
             for c in e["message"].get("content", []):
                 if c.get("type") == "tool_use":
-                    cmd = str(c.get("input", {}).get("command", ""))
-                    job["step"] = "장면 보는 중" if c["name"] == "Read" or " shot " in cmd else "설정 고치는 중" if c["name"] in ("Edit", "Write") else "영상 다시 만드는 중" if "build" in cmd or "render" in cmd or "ffmpeg" in cmd else "클로드가 확인하는 중"
+                    n, cmd = c["name"], str(c.get("input", {}).get("command", ""))
+                    job["step"] = "비슷한 영상 찾는 중" if n.startswith("Web") else "장면 보는 중" if n == "Read" or " shot " in cmd else "설정 고치는 중" if n in ("Edit", "Write") else "영상 다시 만드는 중" if "build" in cmd or "render" in cmd or "ffmpeg" in cmd else "클로드가 확인하는 중"
+        if e.get("type") == "user" and seen is not None: seen.append(json.dumps(e, ensure_ascii=False))
         if e.get("type") == "result": out["text"] = str(e.get("result", "")); out["bad"] = e.get("is_error")
-    job["step"] = "클로드가 메모 읽는 중"
-    sh([CLAUDE, "-p", prompt, "--model", MODEL, "--setting-sources", "", "--strict-mcp-config", "--no-session-persistence", "--permission-mode", "acceptEdits", "--add-dir", here,
-        "--tools", "Read,Glob,Grep,Edit,Write,Bash", "--allowedTools", "Bash(python3:*)", "Bash(ffmpeg:*)", "Bash(ffprobe:*)", "Bash(ls:*)", "--output-format", "stream-json", "--verbose"],
-       env=clean_env(), cwd=os.path.dirname(fb.ROOT), on_line=line)
+    sh([CLAUDE, "-p", prompt, "--model", MODEL, "--setting-sources", "", "--strict-mcp-config", "--no-session-persistence", "--permission-mode", "acceptEdits", "--add-dir", os.path.dirname(os.path.abspath(__file__)),
+        "--tools", ",".join(tools), "--allowedTools", *allowed, "--output-format", "stream-json", "--verbose"], env=clean_env(), cwd=os.path.dirname(fb.ROOT), on_line=line)
     if out.get("bad"): raise RuntimeError(out["text"])
     return out["text"]
 
 
 # ---------- one job ----------
-def recolor(file, color):
+def run_job(file, kind, step, body, keep=True):
+    """One background job. body(state) changes the file; on failure the version from before comes back."""
     with gate:
         if job["state"] == "running": return False
-        job.clear(); job.update(state="running", file=file, step="색감 입히는 중", started=time.time(), stop=False, kind="color")
+        job.clear(); job.update(state="running", file=file, step=step, started=time.time(), stop=False, kind=kind)
 
     def go():
         d = None
         try:
-            d = backup(file); st = look.begin(file); st["color"] = look.clean(color); look.render(file, st, sh); job["step"] = "휴대폰용 만드는 중"; phone(file); job.update(state="done")
+            if keep: d = backup(file)
+            body(look.begin(file) if keep else None)
+            if keep: job["step"] = "휴대폰용 만드는 중"; phone(file)
+            job.update(state="done")
         except Exception as e:
             if d: restore(file, d)
             job.update(state="stopped" if isinstance(e, Stopped) else "failed", text="" if isinstance(e, Stopped) else str(e)[-300:])
     threading.Thread(target=go, daemon=True).start(); return True
+
+
+def recolor(file, color): return run_job(file, "color", "색감 입히는 중", lambda st: look.render(file, {**st, "color": look.clean(color)}, sh))
+def resub(file, subs): return run_job(file, "sub", "자막 넣는 중", lambda st: look.render(file, {**st, "subs": subs}, sh))
+
+
+def retext(file, text):
+    """Text that the build script itself draws (params.json "text")."""
+    b = build_of(file); P = jload(params_of(b), {}) if b else {}
+    if not P.get("text"): return False
+    new = {k: str(text.get(k, v))[:1500].strip() for k, v in P["text"].items()}
+    return run_job(file, "text", "글자 바꿔 다시 만드는 중", lambda st: (jsave(params_of(b), {**P, "text": new}), rebuild(file, st)))
 
 
 def start(file):
@@ -267,4 +290,6 @@ if __name__ == "__main__":      # after running a build script by hand: python3 
         f = sys.argv[2]; st = look.states().get(f)
         if st and not look.current(f): look.clone(src(f), look.raw(f)); look.render(f, st, sh)
         phone(f); print("색감:", st["color"] if st else "없음")
+    elif len(sys.argv) == 4 and sys.argv[1] == "subs":
+        f = sys.argv[2]; st = look.begin(f); st["subs"] = jload(sys.argv[3], []); look.render(f, st, sh); phone(f); print("자막:", len(st["subs"]), "개")
     else: sys.exit(__doc__)

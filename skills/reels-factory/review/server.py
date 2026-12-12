@@ -1,9 +1,9 @@
 """Local review page: watch a reel, pause, leave a note; Claude reads the notes. Opens only on this Mac.
 python3 server.py [port]   (REVIEW_ROOT = folder of finished videos)"""
-import os, sys, json, mimetypes, re, subprocess, threading
+import os, sys, io, json, base64, mimetypes, re, subprocess, threading
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
-import feedback as fb, apply as ap, look, refs
+import feedback as fb, apply as ap, look, refs, subs, suggest
 
 HERE = os.path.dirname(os.path.abspath(__file__)); PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 5188
 VID, IMG = (".mp4", ".mov"), (".jpg", ".jpeg", ".png")
@@ -29,9 +29,9 @@ def files():
         if p not in have and os.path.isfile(src := os.path.join(fb.ROOT, p)):
             stem, ext = os.path.splitext(os.path.basename(p))
             out.append({"file": p, "name": stem, "group": "파일창에서 연 것", "kind": "video" if ext.lower() in VID else "photo", "v": int(os.path.getmtime(src))})
-    sts = look.states()
-    for f in out: st = look.current(f["file"], sts.get(f["file"])) if f["file"] in sts else None; f["color"] = st["color"] if st else look.ZERO; f["raw"] = bool(st)
-    for f in out: f["full"] = bool(ap.build_of(f["file"])); v = ap.versions(f["file"]); f["undo"] = len(v); f["old"] = v[-1] if v else ""
+    sts = look.states(); tips = ap.jload(suggest.IDEAS, {})
+    for f in out: st = look.current(f["file"], sts.get(f["file"])) if f["file"] in sts else None; f["color"] = st["color"] if st else look.ZERO; f["raw"] = bool(st); f["subs"] = st.get("subs", []) if st else []; f["ideas"] = tips.get(f["file"])
+    for f in out: b = ap.build_of(f["file"]); f["full"] = bool(b); f["text"] = ap.jload(ap.params_of(b), {}).get("text") if b else None; v = ap.versions(f["file"]); f["undo"] = len(v); f["old"] = v[-1] if v else ""
     return out
 
 
@@ -125,6 +125,12 @@ class App(BaseHTTPRequestHandler):
             if act == "/api/color":
                 if d["file"] not in {f["file"] for f in files()}: raise ValueError
                 return self.reply({"ok": ap.recolor(d["file"], look.clean(d["color"]))})
+            if act == "/api/subpic":      # the caption exactly as it will be drawn
+                im = subs.draw(subs.clean(d)); b = io.BytesIO(); im.save(b, "PNG"); return self.reply({"w": im.width, "h": im.height, "png": base64.b64encode(b.getvalue()).decode()})
+            if act in ("/api/subs", "/api/text", "/api/suggest"):
+                if d["file"] not in {f["file"] for f in files()}: raise ValueError
+                ok = ap.resub(d["file"], [subs.clean(x) for x in d["subs"][:30]]) if act == "/api/subs" else ap.retext(d["file"], dict(d["text"])) if act == "/api/text" else suggest.start(d["file"], str(d.get("want", ""))[:300])
+                return self.reply({"ok": ok})
             if act in ("/api/apply", "/api/undo"):
                 if d["file"] not in {f["file"] for f in files()}: raise ValueError
                 return self.reply({"ok": (ap.start if act == "/api/apply" else ap.undo)(d["file"])})
@@ -136,7 +142,7 @@ class App(BaseHTTPRequestHandler):
             elif act == "/api/delete": r = fb.remove(d["id"])
             else: return self.reply({"error": "not found"}, 404)
             return self.reply({"ok": True}) if r else self.reply({"error": "not found"}, 404)
-        except (KeyError, ValueError, TypeError): self.reply({"error": "bad request"}, 400)
+        except (KeyError, ValueError, TypeError, AttributeError): self.reply({"error": "bad request"}, 400)
 
 
 if __name__ == "__main__":

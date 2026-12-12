@@ -1,7 +1,7 @@
 """Colour settings for the review page. index.html has the same maths (function tone), so the preview equals the result.
 Every value is -100..100, 0 = unchanged."""
 import os, json, subprocess, shutil
-import feedback as fb
+import feedback as fb, subs as sb
 
 KEYS = ("light", "contrast", "high", "shadow", "sat", "warm", "tint", "fade")
 DIR = os.path.join(fb.ROOT, "피드백"); RAW = os.path.join(DIR, "원본"); STATE = os.path.join(DIR, "색감.json")
@@ -63,7 +63,7 @@ def current(file, st=None):
 def begin(file):
     st = current(file)
     if st: return st
-    clone(out(file), raw(file)); return {"color": dict(ZERO), "speed": 1.0}
+    clone(out(file), raw(file)); return {"color": dict(ZERO), "speed": 1.0, "subs": []}
 
 
 def probe(p, what, stream="v:0"):
@@ -71,29 +71,46 @@ def probe(p, what, stream="v:0"):
 
 
 def render(file, st, sh):
-    """original + colour + speed -> the finished file. sh runs a command and can be stopped."""
+    """original + colour + speed + captions -> the finished file. sh runs a command and can be stopped."""
     s, o, c = raw(file), out(file), clean(st["color"]); stem, ext = os.path.splitext(o); part = stem + ".part" + ext; cube = raw(file) + ".cube"
-    plain = c == ZERO
+    plain = c == ZERO; caps = [sb.clean(x) for x in st.get("subs", [])]; pngs = []
     try:
         if ext.lower() in (".jpg", ".jpeg", ".png"):
-            if plain: clone(s, part)
+            if plain and not caps: clone(s, part)
             else:
                 from PIL import Image, ImageFilter
                 with Image.open(s) as im:
                     keep = {k: im.info[k] for k in ("icc_profile", "exif") if k in im.info}
-                    im.convert("RGB").filter(ImageFilter.Color3DLUT(33, table(c))).save(part, **({} if ext.lower() == ".png" else {"quality": 97, "subsampling": 0}), **keep)
-        elif plain and st["speed"] == 1: clone(s, part)
+                    pic = im.convert("RGB")
+                    if not plain: pic = pic.filter(ImageFilter.Color3DLUT(33, table(c)))
+                    for x in caps: png, px, py = sb.place(x, *pic.size); pic.paste(png, (px, py), png)
+                    pic.save(part, **({} if ext.lower() == ".png" else {"quality": 97, "subsampling": 0}), **keep)
+        elif plain and st["speed"] == 1 and not caps: clone(s, part)
         else:
             if probe(s, "color_transfer") in ("arib-std-b67", "smpte2084"): raise RuntimeError("휴대폰 HDR 원본이라 여기서 바꾸면 색이 틀어져요. 완성본에서 해 주세요.")
             vf = [] if st["speed"] == 1 else [f"setpts=PTS/{st['speed']}"]
             if not plain:
                 with open(cube, "w") as f: f.write("LUT_3D_SIZE 33\n" + "\n".join("%.5f %.5f %.5f" % x for x in table(c)))
                 q = cube.replace("\\", "\\\\").replace("'", "\\'").replace(":", "\\:")
-                vf += ["scale=in_color_matrix=bt709:in_range=tv", "format=gbrp10le", f"lut3d=file='{q}':interp=tetrahedral", "scale=out_color_matrix=bt709:out_range=tv"]
+                vf += ["scale=in_color_matrix=bt709:in_range=tv", "format=gbrp10le", f"lut3d=file='{q}':interp=tetrahedral"]
+            elif caps: vf += ["scale=in_color_matrix=bt709:in_range=tv"]
+            rgb_ = not plain or bool(caps); end = ["scale=out_color_matrix=bt709:out_range=tv"] if rgb_ else []
+            extra, graph = [], []
+            if caps:
+                w, h = (int(v) for v in probe(s, "width,height").split(",")[:2]); fps = probe(s, "r_frame_rate"); graph = [f"[0:v]{','.join(vf + ['format=gbrp'])}[b0]"]
+                for i, x in enumerate(caps):
+                    png, px, py = sb.place(x, w, h); p = f"{raw(file)}.{i}.png"; png.save(p); pngs.append(p); extra += ["-loop", "1", "-framerate", fps, "-i", p]
+                    a, z = x["start"], x["end"]; on = f"gte(t,{a})" + (f"*lt(t,{z})" if z is not None else ""); f_ = ["format=rgba"]
+                    if x["fx"] == "fade": f_ += [f"fade=in:st={a}:d=0.35:alpha=1"] + ([f"fade=out:st={max(a, z - .35):.2f}:d=0.35:alpha=1"] if z is not None else [])
+                    elif x["fx"] == "pop":      # grows to full size in 0.16 s
+                        f_ += [f"scale=w='iw*(0.82+0.18*min(1,max(0,(t-{a})/0.16)))':h='ih*(0.82+0.18*min(1,max(0,(t-{a})/0.16)))':eval=frame"]
+                    xy = f"x={px}:y={py}" if x["fx"] != "pop" else f"x='{px}+({png.width}-w)/2':y='{py}+({png.height}-h)/2':eval=frame"
+                    graph += [f"[{i + 1}:v]{','.join(f_)}[s{i}]", f"[b{i}][s{i}]overlay={xy}:format=gbrp:shortest=1:enable='{on}'[b{i + 1}]"]
+                graph += [f"[b{len(caps)}]{','.join(end + ['format=yuv420p'])}[v]"]
             au = ["-an"] if not probe(s, "index", "a") else ["-c:a", "copy"] if st["speed"] == 1 else ["-af", f"atempo={st['speed']}", "-c:a", "aac", "-b:a", "192k"]
-            sh(["ffmpeg", "-v", "error", "-y", "-i", s, "-vf", ",".join(vf + ["format=yuv420p"]), *au, "-c:v", "libx264", "-crf", "13", "-g", "10",
+            sh(["ffmpeg", "-v", "error", "-y", "-i", s, *extra, *(["-filter_complex", ";".join(graph), "-map", "[v]", "-map", "0:a?"] if caps else ["-vf", ",".join(vf + end + ["format=yuv420p"])]), *au, "-c:v", "libx264", "-crf", "13", "-g", "10",
                 "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", part])
-        os.replace(part, o); put(file, {"color": c, "speed": st["speed"], "sig": sig(o)})
+        os.replace(part, o); put(file, {"color": c, "speed": st["speed"], "subs": caps, "sig": sig(o)})
     finally:
-        for p in (part, cube):
+        for p in (part, cube, *pngs):
             if os.path.exists(p): os.remove(p)
