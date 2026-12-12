@@ -46,6 +46,8 @@ body.big .left .hint { display:none; }
 .idea .ko, .idea .why { font-size:14px; color:var(--dim); }
 .idea .why { color:var(--text); }
 .idea button { justify-self:start; margin-top:6px; min-height:36px; padding:5px 12px; }
+#post { min-height:210px; }
+.idea p.cap { margin:0; white-space:pre-line; font-size:14.5px; overflow-wrap:anywhere; }
 .capbtn { width:100%; text-align:left; white-space:pre-line; font-size:14px; }
 .capbtn[aria-pressed=true] { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
 .capbtn small { display:block; color:var(--dim); font-size:12.5px; }
@@ -59,7 +61,7 @@ body.big .left .hint { display:none; }
 .tm { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
 .tm input { width:68px; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px 8px; min-height:34px; font:inherit; color:inherit; }
 .tm button { min-height:34px; padding:4px 10px; font-size:13px; }
-#suggest, #subgo, #textgo { width:100%; min-height:46px; }
+#suggest, #subgo, #textgo, #write { width:100%; min-height:46px; }
 .bar { display:flex; align-items:center; gap:8px; margin-top:10px; }
 .bar input { flex:1; min-width:0; accent-color:var(--accent); height:28px; }
 .time { font-variant-numeric:tabular-nums; color:var(--dim); min-width:84px; text-align:right; font-size:13px; }
@@ -117,7 +119,8 @@ li.done .txt { color:var(--dim); }
 #step::before { content:""; display:inline-block; width:10px; height:10px; margin-right:9px; border-radius:50%; background:var(--accent); animation:p 1.2s ease-in-out infinite; }
 @keyframes p { 50% { opacity:.25; } }
 @media (prefers-reduced-motion:reduce) { #step::before { animation:none; } }
-#undo { width:100%; }
+#undo, #export { width:100%; }
+#export { margin-bottom:8px; min-height:44px; }
 [hidden] { display:none !important; }
 </style>
 </head>
@@ -139,7 +142,7 @@ li.done .txt { color:var(--dim); }
     <p class="hint">고칠 곳을 화면에서 누르면 멈추고 위치가 표시돼요.</p>
   </section>
   <section>
-    <div class="tabs" role="tablist"><button role="tab" data-tab="memo">메모</button><button role="tab" data-tab="sub">자막</button><button role="tab" data-tab="color">색감</button><button role="tab" data-tab="ref">레퍼런스</button></div>
+    <div class="tabs" role="tablist"><button role="tab" data-tab="memo">메모</button><button role="tab" data-tab="sub">자막</button><button role="tab" data-tab="color">색감</button><button role="tab" data-tab="post">캡션</button><button role="tab" data-tab="ref">레퍼런스</button></div>
     <div id="p-memo" role="tabpanel">
     <div class="where"><b id="at"></b><span id="spot"></span><button class="link" id="unpin" hidden>위치 지우기</button></div>
     <textarea id="text" aria-label="고칠 내용" placeholder="여기서 무엇을 바꿀까요?"></textarea>
@@ -170,19 +173,29 @@ li.done .txt { color:var(--dim); }
         </div>
         <div class="acts"><button class="link" id="sdel">이 자막 지우기</button></div>
       </div>
-      <button class="main" id="subgo" style="margin-top:16px" disabled>영상에 자막 넣기</button>
+      <button class="main" id="subgo" style="margin-top:16px" disabled>자막 저장</button>
       <div id="orig" hidden>
         <h2>영상에 원래 있는 글자</h2>
         <div id="otext"></div>
-        <button id="textgo" disabled>이 글자로 바꾸기</button>
+        <button id="textgo" disabled>글자 저장</button>
       </div>
       <p class="hint" id="burnt"></p>
     </div>
     <div id="p-color" role="tabpanel" hidden>
       <div class="looks" id="looks"></div>
       <div class="dials" id="dials"></div>
-      <div class="row"><button class="main" id="colorgo" disabled>이 색감 입히기</button><button id="cmp">누르고 있으면 원본</button><button id="zero">모두 0으로</button></div>
-      <p class="hint">움직이는 대로 위 화면에 바로 보여요. 입히기를 눌러야 영상 파일이 바뀌어요.</p>
+      <div class="row"><button class="main" id="colorgo" disabled>색감 저장</button><button id="cmp">누르고 있으면 원본</button><button id="zero">모두 0으로</button></div>
+      <p class="hint">움직이는 대로 위 화면에 바로 보여요. <b>색감 저장</b>을 눌러야 영상 파일이 바뀌어요.</p>
+    </div>
+    <div id="p-post" role="tabpanel" hidden>
+      <textarea id="post" aria-label="게시물 캡션" placeholder="인스타에 올릴 때 붙일 글이에요. 직접 쓰거나 아래에서 추천받으세요."></textarea>
+      <p class="hint" id="plen" role="status" style="margin:6px 0 10px"></p>
+      <div class="row"><button class="main" id="pcopy" style="flex:1 1 180px; min-height:46px" disabled>복사하기</button><button id="psave" disabled>캡션 저장</button></div>
+      <p class="hint">복사하면 저장도 같이 돼요. 인스타 앱의 캡션 칸을 길게 눌러 붙여넣으세요.</p>
+      <h2>추천받기</h2>
+      <input class="url" id="fact" placeholder="꼭 넣을 사실 (예: 장소 이름, 가격). 비워도 돼요" aria-label="꼭 넣을 사실" style="margin-bottom:8px">
+      <button id="write">영상 보고 캡션 추천받기</button>
+      <ul id="pideas" style="margin-top:10px"></ul>
     </div>
     <div id="p-ref" role="tabpanel" hidden>
       <label class="lab" for="url" style="margin-top:0">레퍼런스 영상 주소</label>
@@ -196,9 +209,10 @@ li.done .txt { color:var(--dim); }
       <ul id="rlist"></ul>
     </div>
     <div class="send">
-      <button class="main" id="apply" disabled>바로 적용하기</button>
+      <button class="main" id="apply" disabled>고쳐서 저장</button>
       <div id="run" hidden><span id="step"></span><button id="stop">멈추기</button></div>
       <p id="msg" role="status"></p>
+      <button id="export" hidden>다운로드 폴더로 내보내기</button>
       <button id="undo" hidden>이전 버전으로 되돌리기</button>
       <p class="hint" id="can"></p>
       <button class="link" id="send">대화창에 붙일 지시문 복사</button>
@@ -235,7 +249,8 @@ async function refresh() {
   const f = files.find(f => f.file === want) || files.slice().sort((a, b) => b.v - a.v).find(f => f.kind === 'video') || files[0];
   if (f && (!cur || f.file !== cur.file || f.v !== cur.v)) show(f, cur && f.file === cur.file); else if (f) { const o = cur.old; cur = f; if (o !== f.old) setView(); }
   if (cur && !dirty && JSON.stringify(tune) !== JSON.stringify(cur.color)) setTune(cur.color, false);
-  syncCaps(); reveal(); draw();
+  if (!files.length) say('아직 영상이 없어요. "내 영상" 폴더에 넣거나, 위의 파일창에서 열기로 골라 주세요.');
+  syncCaps(); drawPost(); reveal(); draw();
 }
 function fillPick() {
   const open = {}; notes.forEach(n => { if (n.status === 'open') open[n.file] = (open[n.file] || 0) + 1; });
@@ -252,7 +267,7 @@ function show(f, same) {
   if (isVid()) { vid.src = url; vid.onloadedmetadata = () => { $('seek').max = vid.duration; const to = jump == null ? t : jump; jump = null; vid.currentTime = Math.min(to, vid.duration); }; pic.removeAttribute('src'); }
   else { vid.pause(); vid.removeAttribute('src'); vid.load(); pic.src = url; pic.alt = f.name; }
   if (!same) view = 'now'; setView();
-  if (!same) { dirty = false; capDirty = false; textDirty = false; sel = -1; syncCaps(); setTune(f.color, false); editing = null; $('text').value = ''; setPin(null); say(''); }
+  if (!same) { dirty = false; capDirty = false; textDirty = false; postDirty = false; $('fact').value = ''; sel = -1; syncCaps(); drawPost(); setTune(f.color, false); editing = null; $('text').value = ''; setPin(null); say(''); }
   where();
 }
 const rawTab = t => t === 'color' || t === 'sub';
@@ -288,7 +303,7 @@ function where() {
   ask(needSpot());
   $('at').textContent = editing ? '메모 고치는 중' : isVid() ? clock(vid.currentTime) + ' 장면' : '이 사진';
   $('spot').textContent = pin ? '위치 표시됨' : ''; $('unpin').hidden = !pin;
-  $('add').textContent = editing ? '고친 내용 저장' : '메모 남기기'; $('add').disabled = !$('text').value.trim() || !cur || needSpot(); applyBtn();
+  $('add').textContent = editing ? '고친 메모 저장' : '메모 남기기'; $('add').disabled = !$('text').value.trim() || !cur || needSpot(); applyBtn();
 }
 function btn(label, fn) { const b = document.createElement('button'); b.className = 'link'; b.textContent = label; b.onclick = fn; return b; }
 function draw() {
@@ -314,9 +329,9 @@ function draw() {
 const mineOpen = () => notes.filter(n => cur && n.file === cur.file && n.status === 'open').length;
 function applyBtn() {
   const k = mineOpen() + (!editing && $('text').value.trim() ? 1 : 0), busy = job.state === 'running';
-  $('apply').disabled = !k || busy || needSpot(); $('apply').textContent = k ? `바로 적용하기 (메모 ${k}개)` : '바로 적용하기'; 
+  $('apply').disabled = !k || busy || needSpot(); $('apply').textContent = k ? `고쳐서 저장 (메모 ${k}개)` : '고쳐서 저장';
   $('undo').hidden = busy || !cur || !cur.undo;
-  $('apply').hidden = busy || rawTab(tab); $('can').hidden = tab !== 'memo'; $('colorgo').disabled = busy || !cur || JSON.stringify(tune) === JSON.stringify(cur.color);
+  $('apply').hidden = busy || rawTab(tab) || tab === 'post'; $('export').hidden = busy || !cur;  $('can').hidden = tab !== 'memo'; $('colorgo').disabled = busy || !cur || JSON.stringify(tune) === JSON.stringify(cur.color);
   $('can').textContent = !cur ? '' : isVid() && cur.full ? '글자 위치·크기, 밝기, 속도는 여기서 바로 바뀌어요. 다른 요청은 클로드가 고쳐요.' : isVid() ? '이 영상은 밝기와 속도만 바로 바뀌어요. 다른 요청은 클로드가 고쳐요.' : '사진은 밝기만 바로 바뀌어요. 다른 요청은 클로드가 고쳐요.';
 }
 function showJob(j) {
@@ -324,16 +339,18 @@ function showJob(j) {
   $('run').hidden = !run; if (run) $('step').textContent = `${cur && j.file !== cur.file ? name + ': ' : ''}${j.step} ${Math.floor(j.sec / 60)}:${String(j.sec % 60).padStart(2, '0')}`;
   if (was === 'running' && !run) {
     if (j.state === 'done' && (['color', 'sub', 'text'].includes(j.kind) || (!j.kind && j.count)) && cur && j.file === cur.file) compare = true;
-    if (j.state === 'done' && j.kind === 'sub') { capDirty = false; say('자막을 넣었어요. 위에서 수정 전과 비교해 보세요.'); }
-    else if (j.state === 'done' && j.kind === 'text') { textDirty = false; say('글자를 바꿨어요. 위에서 수정 전과 비교해 보세요.'); }
+    if (j.state === 'done' && j.kind === 'sub') { capDirty = false; say('저장했어요. 위에서 수정 전과 비교해 보세요.'); }
+    else if (j.state === 'done' && j.kind === 'text') { textDirty = false; say('저장했어요. 위에서 수정 전과 비교해 보세요.'); }
     else if (j.state === 'done' && j.kind === 'suggest') say(`문구 ${j.count}개를 추천했어요. 마음에 드는 것을 눌러 넣어 보세요.`);
+    else if (j.state === 'done' && j.kind === 'post') say(`캡션 ${j.count}개를 썼어요. 마음에 드는 것을 골라 보세요.`);
+    else if (j.state === 'failed' && j.kind === 'post') say('캡션을 쓰지 못했어요. ' + (j.text || ''), true);
     else if (j.state === 'failed' && j.kind === 'suggest') say('추천을 받지 못했어요. ' + (j.text || ''), true);
-    else if (j.state === 'done' && j.kind === 'color') { dirty = false; say('색감을 입혔어요. 위에서 수정 전과 비교해 보세요. 마음에 안 들면 되돌릴 수 있어요.'); }
-    else if (j.state === 'done') say([j.count ? `${j.count}개 반영했어요. 위에서 수정 전과 비교해 보세요.` : '', j.need_spot ? `${j.need_spot}개는 "여기"가 어디인지 빠졌어요. 메모의 고치기를 누르고 화면에서 자리를 눌러 주세요.` : '', j.need_login ? `${j.need_login}개는 클로드가 고쳐야 하는데, 이 맥의 클로드 명령이 아직 로그인 전이에요. 터미널에서 claude 를 열어 로그인하거나, 아래 지시문을 복사해 대화창에 붙여 주세요.` : j.left > (j.need_spot || 0) + (j.need_ref || 0) ? `${j.left - (j.need_spot || 0) - (j.need_ref || 0)}개는 못 고쳤어요.` : '', j.need_ref ? `레퍼런스 ${j.need_ref}개는 처음 보는 영상이라 대화창의 클로드가 먼저 봐야 해요. 아래 지시문을 복사해 붙여 주세요.` : '', j.text || ''].filter(Boolean).join(' '), !j.count);
+    else if (j.state === 'done' && j.kind === 'color') { dirty = false; say('저장했어요. 위에서 수정 전과 비교해 보세요. 마음에 안 들면 되돌릴 수 있어요.'); }
+    else if (j.state === 'done') say([j.count ? `메모 ${j.count}개를 고쳐서 저장했어요. 위에서 수정 전과 비교해 보세요.` : '', j.need_spot ? `${j.need_spot}개는 "여기"가 어디인지 빠졌어요. 메모의 고치기를 누르고 화면에서 자리를 눌러 주세요.` : '', j.need_login ? `${j.need_login}개는 클로드가 고쳐야 하는데, 이 맥의 클로드 명령이 아직 로그인 전이에요. 터미널에서 claude 를 열어 로그인하거나, 아래 지시문을 복사해 대화창에 붙여 주세요.` : j.left > (j.need_spot || 0) + (j.need_ref || 0) ? `${j.left - (j.need_spot || 0) - (j.need_ref || 0)}개는 못 고쳤어요.` : '', j.need_ref ? `레퍼런스 ${j.need_ref}개는 처음 보는 영상이라 대화창의 클로드가 먼저 봐야 해요. 아래 지시문을 복사해 붙여 주세요.` : '', j.text || ''].filter(Boolean).join(' '), !j.count);
     else if (j.state === 'stopped') say('멈췄어요. 영상은 그대로예요.');
-    else if (j.state === 'failed') say('적용하지 못했어요. 영상은 그대로예요. ' + (j.text || ''), true);
+    else if (j.state === 'failed') say('저장하지 못했어요. 영상은 그대로예요. ' + (j.text || ''), true);
   }
-  const turned = (was === 'running') !== run; was = j.state; applyBtn(); if (turned) drawSub();
+  const turned = (was === 'running') !== run; was = j.state; applyBtn(); if (turned) { drawSub(); drawPost(); }
 }
 async function act(path, body) { try { await api(path, body); say(''); await refresh(); where(); return true; } catch { say('저장하지 못했어요. 다시 눌러 주세요.', true); return false; } }
 
@@ -381,12 +398,12 @@ $('cmp').onkeydown = e => { if (e.code === 'Space' || e.key === 'Enter') { e.pre
 $('zero').onclick = () => setTune(ZERO);
 $('colorgo').onclick = async () => {
   $('colorgo').disabled = true; vid.pause();
-  try { const r = await api('color', { file: cur.file, color: tune }); if (!r.ok) throw 0; was = 'running'; say(''); } catch { say('색감을 입히지 못했어요. 다시 눌러 주세요.', true); }
+  try { const r = await api('color', { file: cur.file, color: tune }); if (!r.ok) throw 0; was = 'running'; say(''); } catch { say('색감을 저장하지 못했어요. 다시 눌러 주세요.', true); }
   refresh();
 };
 function setTab(t) {
   const reload = cur && cur.raw && rawTab(t) !== rawTab(tab); tab = t; document.body.classList.toggle('color', rawTab(t));
-  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t)); for (const k of ['memo', 'sub', 'color', 'ref']) $('p-' + k).hidden = k !== t;
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t)); for (const k of ['memo', 'sub', 'color', 'post', 'ref']) $('p-' + k).hidden = k !== t;
   if (reload) { vid.pause(); show(cur, true); } if (job.state !== 'running') say(''); paint(); thumbs(); applyBtn(); drawCaps(); drawSub(); if (rawTab(t)) setPin(null);
 }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
@@ -394,7 +411,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setTab(
 // ---------- captions: pictures come from the server, so they look exactly like the result ----------
 const ST = [['serif', '세리프'], ['sans', '깔끔'], ['bold', '굵게'], ['box', '상자'], ['anton', '큰 제목'], ['hand', '손글씨']], SW = ['#ffffff', '#f4efe3', '#f6e27a', '#7fd6c2', '#111111'], FXS = [['none', '바로'], ['fade', '서서히'], ['pop', '톡']];
 const SIZE = { serif: 84, sans: 54, bold: 60, box: 50, anton: 120, hand: 80 };
-let caps = [], sel = -1, capDirty = false, textDirty = false, isig = '', osig = '';
+let caps = [], sel = -1, capDirty = false, textDirty = false, postDirty = false, isig = '', osig = '';
 const pics = new Map(), capKey = c => JSON.stringify([c.text, c.style, c.size, c.color]);
 async function capPic(c) { const k = capKey(c); if (!pics.has(k)) { if (pics.size > 300) pics.clear(); pics.set(k, api('subpic', c).catch(() => { pics.delete(k); return null; })); } return pics.get(k); }
 function syncCaps() { if (!cur || capDirty) { drawSub(); return; } if (JSON.stringify(caps) !== JSON.stringify(cur.subs)) { caps = cur.subs.map(c => ({ ...c })); if (sel >= caps.length) sel = -1; drawCaps(); } drawSub(); }
@@ -429,7 +446,7 @@ function drawSub() {
     if ($('stext') !== document.activeElement || $('stext').dataset.i !== String(sel)) $('stext').value = c.text; $('stext').dataset.i = sel; $('ssz').value = c.size; pressed('sst', ST.map(x => x[0]), c.style); pressed('sco', SW, c.color); pressed('sfx', FXS.map(x => x[0]), c.fx);
     if (document.activeElement !== $('sa')) $('sa').value = c.start; if (document.activeElement !== $('sz')) $('sz').value = c.end ?? ''; $('stm').hidden = $('stm').previousElementSibling.hidden = $('sfx').hidden = $('sfx').previousElementSibling.hidden = !isVid();
   }
-  const ok = caps.every(c => c.text.trim()), diff = JSON.stringify(caps) !== JSON.stringify(cur.subs); $('subgo').disabled = busy || !diff || !ok; $('subgo').textContent = !caps.length && cur.subs.length ? '넣은 자막 모두 빼기' : `${isVid() ? '영상' : '사진'}에 자막 넣기`;
+  const ok = caps.every(c => c.text.trim()), diff = JSON.stringify(caps) !== JSON.stringify(cur.subs); $('subgo').disabled = busy || !diff || !ok; $('subgo').textContent = !caps.length && cur.subs.length ? '자막 모두 빼고 저장' : '자막 저장';
   const d = cur.ideas, k = JSON.stringify([cur.file, d]); if (k !== isig) { isig = k; $('see').textContent = d ? `${d.see} (${d.at} 추천)` : '클로드가 장면을 보고, 요즘 잘된 비슷한 릴스를 찾아 추천해요. 1분쯤 걸려요.'; $('suggest').textContent = d ? '다른 문구 추천받기' : '영상 보고 문구 추천받기'; $('ideas').replaceChildren(...(d ? d.list : []).map(idea)); }
   const o = cur.text, q = JSON.stringify([cur.file, o]); $('orig').hidden = !o; $('burnt').textContent = o || !isVid() ? '' : '영상에 이미 박혀 있는 글자는 여기서 지울 수 없어요. 새 자막은 그 위에 얹혀요.';
   if (o && q !== osig && !textDirty) { osig = q; $('otext').replaceChildren(...Object.entries(o).flatMap(([k, v]) => { const l = document.createElement('label'), t = document.createElement('textarea'); l.className = 'lab'; l.textContent = { head: '위쪽 문장 (*단어* 는 기울임)', words: '바뀌는 단어 (한 줄에 하나)' }[k] || k; t.value = v; t.dataset.k = k; t.rows = Math.min(9, v.split('\n').length + 1); t.oninput = () => { textDirty = true; drawSub(); }; l.append(t); t.style.marginTop = '6px'; return [l]; })); }
@@ -455,6 +472,33 @@ async function go(path, body, b) { b.disabled = true; vid.pause(); try { const r
 $('subgo').onclick = () => { pend = isVid() && caps[sel] ? caps[sel].start + .5 : null; go('subs', { subs: caps }, $('subgo')); };
 $('textgo').onclick = () => { pend = null; go('text', { text: Object.fromEntries([...$('otext').querySelectorAll('textarea')].map(t => [t.dataset.k, t.value])) }, $('textgo')); };
 $('suggest').onclick = () => go('suggest', { want: $('feel').value }, $('suggest'));
+
+// ---------- the text under the post ----------
+let pisig = '';
+function drawPost() {
+  if (!cur) return; const p = cur.post || { text: '' }, t = $('post'); if (!postDirty && t.value !== p.text) t.value = p.text;
+  const v = t.value.trim(), tags = (v.match(/#[\p{L}\p{N}_]+/gu) || []).length, gap = v.match(/\[[^\]\n]+\]/g);
+  $('plen').textContent = !v ? '' : `${v.length} / 2200자, 해시태그 ${tags}개` + (v.length > 2200 ? '. 인스타에는 2200자까지만 들어가요.' : '') + (tags > 5 ? '. 해시태그는 5개까지만 쓰세요.' : '') + (gap ? `. 빈칸을 채워 주세요: ${gap.join(', ')}` : '') + (p.shared ? '. 이 게시물 폴더의 사진과 영상이 함께 쓰는 캡션이에요.' : '');
+  $('plen').className = v.length > 2200 || tags > 5 || gap ? 'hint err' : 'hint'; $('pcopy').disabled = !v; $('psave').disabled = v === p.text.trim(); $('write').disabled = job.state === 'running';
+  const d = p.ideas, k = JSON.stringify([cur.file, d]); if (k === pisig) return; pisig = k; $('write').textContent = d ? '다른 캡션 추천받기' : '영상 보고 캡션 추천받기';
+  $('pideas').replaceChildren(...(d ? d.list : []).map(x => { const li = document.createElement('li'), mk = (t, c, v) => { const e = document.createElement(t); e.className = c; e.textContent = v; li.append(e); return e; }; li.className = 'idea';
+    mk('b', '', x.kind); mk('p', 'cap', x.text); mk('span', 'ko', x.ko); mk('button', '', '이 캡션 쓰기').onclick = () => { t.value = x.text; postDirty = true; drawPost(); t.scrollIntoView({ block: 'center' }); say('위 칸에 넣었어요. 고친 뒤 복사하기를 누르세요.'); }; return li; }));
+}
+async function savePost() { const f = cur, text = $('post').value.trim(); if (text === f.post.text.trim()) { postDirty = false; return true; } try { await api('post', { file: f.file, text }); f.post.text = text; if (cur === f && $('post').value.trim() === text) postDirty = false; return true; } catch { say('캡션을 저장하지 못했어요. 다시 눌러 주세요.', true); return false; } }
+$('post').oninput = () => { postDirty = true; drawPost(); };
+$('psave').onclick = async () => { if (await savePost()) { say('캡션을 저장했어요.'); drawPost(); } };
+$('pcopy').onclick = async () => { const ok = await copy($('post').value.trim()); if (!ok) { $('post').select(); say('복사가 안 됐어요. 글이 선택됐으니 ⌘C 를 눌러 주세요.', true); return; } if (await savePost()) { say('복사했어요. 인스타 앱의 캡션 칸에 붙여넣으세요.'); drawPost(); } };
+$('write').onclick = () => go('write', { want: $('fact').value }, $('write'));
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { const a = document.createElement('textarea'); a.value = text; document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok; }
+}
+const unsaved = () => [[dirty && !same(tune, { ...ZERO, ...cur.color }), '색감'], [capDirty && JSON.stringify(caps) !== JSON.stringify(cur.subs), '자막'], [textDirty && !$('textgo').disabled, '글자']].filter(x => x[0]).map(x => x[1]);
+$('export').onclick = async () => {
+  const u = unsaved(); if (u.length) return say(`아직 저장하지 않은 ${u.join(', ')} 변경이 있어요. 먼저 저장을 눌러 주세요. 버리려면 다른 영상을 골랐다가 돌아오세요.`, true);
+  $('export').disabled = true;
+  if (!postDirty || await savePost()) try { const r = await api('export', { file: cur.file }), k = mineOpen(); say(r.busy ? '지금 고치는 중이에요. 끝난 뒤 다시 눌러 주세요.' : `다운로드 폴더에 ${r.name}${r.caption ? ' 파일과 캡션' : ' 파일'}을 넣었어요.${k ? ` 메모 ${k}개는 아직 안 고쳤어요.` : ''}`, r.busy); } catch { say('내보내지 못했어요. 다시 눌러 주세요.', true); }
+  $('export').disabled = false;
+};
 
 // ---------- reference links ----------
 const WHAT = ['자막', '색감', '속도', '구성', '음악 느낌'], NEWREEL = '새 릴스', link = () => /(https?:\/\/|www\.|instagram\.com|youtu|tiktok\.com)\S+/.test($('url').value);
@@ -510,7 +554,7 @@ $('apply').onclick = async () => {
   const file = cur.file; $('apply').disabled = true;
   if (!editing && $('text').value.trim()) { await $('add').onclick(); if ($('text').value.trim()) return; }
   pend = Math.min(...notes.filter(n => n.file === file && n.status === 'open' && n.t != null).map(n => n.t)); if (!isFinite(pend)) pend = null;
-  vid.pause(); try { const r = await api('apply', { file }); if (!r.ok) throw 0; was = 'running'; say(''); } catch { say('적용을 시작하지 못했어요. 다시 눌러 주세요.', true); }
+  vid.pause(); try { const r = await api('apply', { file }); if (!r.ok) throw 0; was = 'running'; say(''); } catch { say('저장을 시작하지 못했어요. 다시 눌러 주세요.', true); }
   refresh();
 };
 $('stop').onclick = () => act('stop', {});
@@ -531,8 +575,7 @@ $('open').onclick = async () => {
 $('send').onclick = async () => {
   const open = notes.filter(n => n.status === 'open'), by = {}; open.forEach(n => (by[n.file] = by[n.file] || []).push(n));
   const msg = '피드백 반영해줘\n' + Object.entries(by).map(([f, ns]) => `\n${f}\n` + ns.sort((a, b) => (a.t || 0) - (b.t || 0)).map(n => n.ref ? `- 레퍼런스 ${n.ref}${n.recipe ? ` (레시피: ${n.recipe})` : ''} 따라 할 점: ${n.text}` : `- ${clock(n.t)} ${n.text}`).join('\n')).join('\n');
-  try { await navigator.clipboard.writeText(msg); }
-  catch { const a = document.createElement('textarea'); a.value = msg; document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); if (!ok) return say('복사가 안 됐어요. 대화창에 "피드백 반영해줘"라고 써 주세요.', true); }
+  if (!await copy(msg)) return say('복사가 안 됐어요. 대화창에 "피드백 반영해줘"라고 써 주세요.', true);
   say('복사했어요. 클로드 대화창에 붙여 넣으세요.');
 };
 document.onkeydown = e => {

@@ -90,6 +90,8 @@ description: 레퍼런스 릴스 하나의 스타일(컷 속도, 자막 모양·
 - "리뷰 페이지 열어줘" → `preview_start` 로 `review` 를 켠다(없으면 `python3 review/server.py`, http://localhost:5188).
 - "피드백 반영해줘" → `python3 review/feedback.py list` → 메모마다 `shot <id> <그림.jpg>` 로 장면을 **보고** → 고쳐서 같은 파일 이름으로 다시 만들기 → 확인한 것만 `done <id> "바뀐 내용"`. 자세한 것: `review/GUIDE.md`.
 - **새 릴스를 만들면** 만드는 스크립트를 `릴스작업/` 에 두고 `params.json` 과 `_게시/피드백/설정.json` 을 맞춰, 페이지의 바로 적용이 되게 한다(GUIDE 3장).
+- **캡션 탭**: 게시물 아래 글을 추천받고 고치고 복사한다(`review/post.py`, 저장은 `_게시/피드백/캡션.json` 또는 업로드 폴더의 `캡션.txt`). 바꾸는 버튼은 모두 "저장", 완성본은 **다운로드 폴더로 내보내기**.
+- "앱 다른 사람한테 줄 파일" → `python3 review/share/pack.py` → `~/Downloads/reels-review.zip` (개인 정보 없음, 받은 사람이 클로드 Code 탭에서 폴더를 열고 "실행해줘"). 앱을 고치면 다시 만든다.
 - **자막 탭**: 새 자막 넣기와 문구 추천(`_게시/피드백/트렌드.json` 의 잘된 게시물을 근거로). 새 릴스의 화면 글자는 `params.json` 의 `text` 에 둔다. "자막 추천해줘" 라고 하면 `트렌드.json` 과 장면을 보고, 실제로 본 게시물 주소와 함께 제안한다.
 - 페이지의 **색감 탭**에서 입힌 색은 `_게시/피드백/색감.json` 에 있다. 스크립트로 다시 만든 뒤에는 `python3 review/apply.py finish <파일>` 로 다시 입힌다. **레퍼런스 탭**에 붙인 주소는 `feedback.py list` 에 `레퍼런스:` 로 나온다(파일이 `새 릴스` 면 새로 만들기).
 

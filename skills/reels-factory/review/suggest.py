@@ -3,7 +3,7 @@ import os, re, json, time, shutil
 import feedback as fb, look, apply as ap
 
 HERE = os.path.dirname(os.path.abspath(__file__)); DIR = os.path.join(fb.ROOT, "피드백")
-TRENDS = os.path.join(DIR, "트렌드.json"); IDEAS = os.path.join(DIR, "추천.json"); SITES = ("tryvolume.app", "later.com")
+TRENDS = os.path.join(DIR, "트렌드.json"); IDEAS = os.path.join(DIR, "추천.json"); TOPIC = os.environ.get("REVIEW_TOPIC", "계정은 온천, 사우나, 얼음물, 여행 영상을 올린다."); SITES = ("tryvolume.app", "later.com")
 
 
 def trends():
@@ -37,7 +37,7 @@ def ideas(file, want=""):
     work = os.path.join(DIR, "추천작업"); os.makedirs(work, exist_ok=True); pic = f"{work}/frames.jpg"; ap.job["step"] = "영상 장면 뽑는 중"; dur = sheet(file, pic); known = trends()
     b = ap.build_of(file); text = (ap.jload(ap.params_of(b), {}).get("text") if b else None) or {}; now = [x["text"] for x in (look.current(file) or {}).get("subs", [])]
     day = time.strftime("%Y-%m-%d")
-    prompt = f"""인스타그램 릴스에 넣을 화면 글자를 추천해라. 계정은 온천, 사우나, 얼음물, 여행 영상을 올린다.
+    prompt = f"""인스타그램 릴스에 넣을 화면 글자를 추천해라. {TOPIC}
 1. {pic} 을 Read 로 본다. 영상 장면을 시간순으로 붙인 그림이다(길이 {dur:.1f}초). 무엇이 보이는지 파악한다. 글자가 이미 있으면 겹치지 않는 자리를 고른다.
 2. {TRENDS} 를 Read 로 본다. 최근 평소보다 훨씬 잘된 게시물의 첫 문구 모음이다.
 3. 이 영상과 소재나 분위기가 비슷한 최근 게시물을 더 찾는다. WebFetch 로 https://tryvolume.app/working/travel/{day} 와 https://tryvolume.app/working/health-and-wellness/{day} 를 열어 본다(없으면 하루 전 날짜). https://later.com/blog/instagram-reels-trends/ 와 WebSearch 도 쓸 수 있다. 검색어에는 일반적인 주제만 넣고 파일 이름, 계정, 사람 정보는 넣지 않는다. 합쳐서 5번 안에 끝낸다.

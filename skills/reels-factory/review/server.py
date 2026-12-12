@@ -3,20 +3,21 @@ python3 server.py [port]   (REVIEW_ROOT = folder of finished videos)"""
 import os, sys, io, json, base64, mimetypes, re, subprocess, threading
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
-import feedback as fb, apply as ap, look, refs, subs, suggest
+import feedback as fb, apply as ap, look, refs, subs, suggest, post
 
 HERE = os.path.dirname(os.path.abspath(__file__)); PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 5188
 VID, IMG = (".mp4", ".mov"), (".jpg", ".jpeg", ".png")
 OPENED = os.path.join(fb.ROOT, "피드백", "열어본파일.json"); dialog = threading.Lock()
+TOPS = (("", "내 영상"),) if os.environ.get("REVIEW_SIMPLE") else (("몽타주", "릴스"), ("앱업로드", "올릴 것"))      # REVIEW_SIMPLE: every video anywhere in the folder
 HOSTS = {f"localhost:{PORT}", f"127.0.0.1:{PORT}"}
 
 
 def files():
     out = []
-    for top, label in (("몽타주", "릴스"), ("앱업로드", "올릴 것")):
+    for top, label in TOPS:
         base = os.path.join(fb.ROOT, top)
         for d, subs, names in os.walk(base):
-            subs[:] = sorted(s for s in subs if not s.startswith(("_", ".")) and not s.endswith("_ws"))
+            subs[:] = sorted(s for s in subs if not s.startswith(("_", ".")) and not s.endswith("_ws") and s != "피드백")
             for n in sorted(names):
                 stem, ext = os.path.splitext(n); ext = ext.lower()
                 if n.startswith(".") or stem.endswith(("_폰", " 2")) or ext not in VID + IMG: continue
@@ -29,8 +30,9 @@ def files():
         if p not in have and os.path.isfile(src := os.path.join(fb.ROOT, p)):
             stem, ext = os.path.splitext(os.path.basename(p))
             out.append({"file": p, "name": stem, "group": "파일창에서 연 것", "kind": "video" if ext.lower() in VID else "photo", "v": int(os.path.getmtime(src))})
-    sts = look.states(); tips = ap.jload(suggest.IDEAS, {})
+    sts = look.states(); tips = ap.jload(suggest.IDEAS, {}); caps = ap.jload(post.STORE, {})
     for f in out: st = look.current(f["file"], sts.get(f["file"])) if f["file"] in sts else None; f["color"] = st["color"] if st else look.ZERO; f["raw"] = bool(st); f["subs"] = st.get("subs", []) if st else []; f["ideas"] = tips.get(f["file"])
+    for f in out: f["post"] = post.get(f["file"], caps)
     for f in out: b = ap.build_of(f["file"]); f["full"] = bool(b); f["text"] = ap.jload(ap.params_of(b), {}).get("text") if b else None; v = ap.versions(f["file"]); f["undo"] = len(v); f["old"] = v[-1] if v else ""
     return out
 
@@ -131,6 +133,13 @@ class App(BaseHTTPRequestHandler):
                 if d["file"] not in {f["file"] for f in files()}: raise ValueError
                 ok = ap.resub(d["file"], [subs.clean(x) for x in d["subs"][:30]]) if act == "/api/subs" else ap.retext(d["file"], dict(d["text"])) if act == "/api/text" else suggest.start(d["file"], str(d.get("want", ""))[:300])
                 return self.reply({"ok": ok})
+            if act in ("/api/post", "/api/write", "/api/export"):
+                if d["file"] not in {f["file"] for f in files()}: raise ValueError
+                if act == "/api/write": return self.reply({"ok": post.start(d["file"], str(d.get("want", ""))[:600])})
+                try:
+                    if act == "/api/post": post.put(d["file"], str(d["text"])); return self.reply({"ok": True})
+                    return self.reply(post.export(d["file"]) or {"busy": True})
+                except OSError as e: return self.reply({"error": str(e)[:200]}, 500)
             if act in ("/api/apply", "/api/undo"):
                 if d["file"] not in {f["file"] for f in files()}: raise ValueError
                 return self.reply({"ok": (ap.start if act == "/api/apply" else ap.undo)(d["file"])})
