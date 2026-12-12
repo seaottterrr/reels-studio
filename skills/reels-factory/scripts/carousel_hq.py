@@ -8,6 +8,7 @@ carousel.py 와 다른 점
 - 9:16 완성본을 다시 자르지 않는다: 압축 한 번, 가로 클립은 1.78배가 아니라 1.25배만 확대.
 - 색은 16비트로 계산하고 마지막에만 8비트로 줄인다(하늘에 띠가 생기지 않게).
 - 컷에 더 쓸 수 있는 것: "x": 0~1 (가로 클립에서 왼쪽~오른쪽 어디를 보여 줄지) 또는 [[컷 시작부터 초, 0~1], …] 로 따라가기, "still": [초, 초] (사진을 뽑을 구간, 컷 시작부터).
+- plan 에 "originals": "<폴더>" 를 쓰면 그 안의 같은 이름 원본을 먼저 쓴다(자막·계획은 그대로).
 - 사진은 글자가 다 나온 동안 가장 또렷한 장면을 골라 원본에서 뽑는다.
 """
 import os, sys, json, argparse, subprocess, numpy as np
@@ -32,6 +33,14 @@ def cube(chain, path, n=33):
     with open(path, "w") as f: f.write(f"LUT_3D_SIZE {n}\n" + "\n".join("%.6f %.6f %.6f" % tuple(x) for x in o) + "\n")
 
 
+def find(clip, dirs):
+    """클립 파일 찾기. plan 에 "originals": 폴더 가 있으면 거기(아이폰 4K 원본)를 먼저 본다."""
+    for d in filter(None, dirs):
+        for f in sorted(os.listdir(d)):
+            if os.path.splitext(f)[0] == clip and f.lower().endswith((".mov", ".mp4", ".m4v")): return os.path.join(d, f)
+    sys.exit(f"{clip} 파일을 찾을 수 없어요")
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("plan"); ap.add_argument("--end", default=""); ap.add_argument("--out", default=""); a = ap.parse_args()
     P = load_json(a.plan, {}); foot, name = P["footage"], P["name"]; wd = os.path.join(work_dir(foot), name); caps = os.path.join(wd, "caps")
@@ -44,7 +53,7 @@ def main():
         if rules.get("grade_max") is not None: st = min(st, rules["grade_max"])
     segs = C.segments(P, wd); ins, vf, af, cuts, t = [], [], [], [], 0.0
     for i, c in enumerate(P["cuts"]):
-        path = os.path.join(foot, next(f for f in sorted(os.listdir(foot)) if os.path.splitext(f)[0] == c["clip"])); L, ss = c["dur"], c["start"]
+        path = find(c["clip"], [P.get("originals"), foot]); L, ss = c["dur"], c["start"]
         w, h, mbps, _ = srcq.probe(path); w, h = probe(path)["width"], probe(path)["height"]; mid = t + L / 2
         y = next((C.crop_y(ys) for s, e, ys, _ in segs if s < t + L and e > t), C.crop_y([]))      # 이 컷 자막에 맞춘 자를 자리
         if w * 16 <= h * 9 * 1.02: geo = f"scale={W}:-2:flags=lanczos+accurate_rnd+full_chroma_int,crop={W}:{H}:0:{y}"; k = W / w      # 세로: 전과 같은 자리
