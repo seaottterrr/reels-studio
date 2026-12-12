@@ -8,7 +8,7 @@
 :root { --bg:#15181a; --panel:#1e2225; --line:#33393d; --text:#eef0ef; --dim:#a3abaf; --accent:#7fd6c2; --ink:#0d2620; --mark:#ff6b57; color-scheme:dark; }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif; word-break:keep-all; overflow-wrap:anywhere; }
-button, select, textarea { font:inherit; color:inherit; }
+button, select, textarea, .url { font:inherit; color:inherit; }
 button { cursor:pointer; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px 12px; min-height:40px; }
 button:hover { border-color:var(--dim); }
 button:disabled { opacity:.45; cursor:default; }
@@ -20,7 +20,7 @@ main { display:grid; gap:20px; padding:16px; max-width:1180px; margin:auto; }
 @media (min-width:820px) { main { grid-template-columns:minmax(280px,440px) minmax(320px,1fr); align-items:start; } .left { position:sticky; top:16px; } }
 .stage { position:relative; width:fit-content; max-width:100%; margin:auto; border-radius:10px; overflow:hidden; background:#000; cursor:crosshair; }
 .stage video, .stage img { display:block; max-width:100%; max-height:62vh; }
-.pin { position:absolute; width:34px; height:34px; margin:-17px 0 0 -17px; border:3px solid var(--mark); border-radius:50%; box-shadow:0 0 0 1.5px #0009; pointer-events:none; }
+.pin { position:absolute; width:14px; height:14px; margin:-7px 0 0 -7px; border:2px solid var(--mark); border-radius:50%; box-shadow:0 0 0 1px #000a, inset 0 0 0 1px #000a; pointer-events:none; }
 .bar { display:flex; align-items:center; gap:8px; margin-top:10px; }
 .bar input { flex:1; min-width:0; accent-color:var(--accent); height:28px; }
 .time { font-variant-numeric:tabular-nums; color:var(--dim); min-width:84px; text-align:right; font-size:13px; }
@@ -30,6 +30,32 @@ textarea::placeholder { color:var(--dim); }
 .where { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; margin-bottom:8px; min-height:28px; }
 .where b { font-variant-numeric:tabular-nums; }
 .link { background:none; border:0; padding:4px; min-height:28px; color:var(--dim); text-decoration:underline; text-underline-offset:3px; font-size:13px; }
+.tabs { display:flex; gap:4px; border-bottom:1px solid var(--line); margin-bottom:16px; }
+.tabs button { background:none; border:0; border-bottom:2px solid transparent; border-radius:0; color:var(--dim); padding:8px 12px; }
+.tabs button[aria-selected=true] { color:var(--text); border-color:var(--accent); font-weight:600; }
+.step { display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px; margin-top:12px; font-size:13px; color:var(--dim); }
+.seg { display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+.seg button { border:0; border-radius:0; background:none; min-height:32px; padding:4px 12px; font-size:13px; }
+.seg button[aria-pressed=true] { background:var(--line); color:var(--text); font-weight:600; }
+.looks { display:grid; grid-template-columns:repeat(auto-fill,minmax(76px,1fr)); gap:8px; }
+.looks button { padding:0 0 5px; overflow:hidden; font-size:13px; min-height:0; }
+.looks canvas { display:block; width:100%; aspect-ratio:1; object-fit:cover; margin-bottom:5px; }
+.looks button[aria-pressed=true] { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+.dials { display:grid; gap:2px; margin:18px 0 14px; }
+.dials label { display:grid; grid-template-columns:76px 1fr 40px; gap:10px; align-items:center; font-size:14px; }
+.dials input { width:100%; min-width:0; height:32px; accent-color:var(--accent); }
+.dials output { text-align:right; font-variant-numeric:tabular-nums; color:var(--dim); font-size:13px; }
+.row { display:flex; flex-wrap:wrap; gap:8px; }
+#colorgo { flex:1 1 180px; min-height:44px; }
+.url { width:100%; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; min-height:44px; }
+.url::placeholder { color:var(--dim); }
+.lab { display:block; font-size:14px; margin:14px 0 6px; }
+.row .chk { display:flex; align-items:center; gap:6px; min-height:36px; margin-right:10px; font-size:14px; }
+.chk input { accent-color:var(--accent); width:17px; height:17px; }
+.src { margin:6px 0 0; font-size:13px; color:var(--dim); }
+.src a { color:var(--accent); }
+iframe { display:block; width:100%; max-width:400px; height:620px; border:0; border-radius:10px; margin-top:10px; background:#fff; }
+@media (max-width:819px) { body.color .left { position:sticky; top:0; z-index:2; background:var(--bg); padding:8px 0; } body.color .stage video, body.color .stage img { max-height:38vh; } body.color .left .hint { display:none; } }
 .chips { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 12px; }
 .chips button { font-size:13px; padding:4px 10px; min-height:34px; border-radius:17px; }
 h2 { font-size:16px; margin:26px 0 10px; }
@@ -69,13 +95,34 @@ li.done .txt { color:var(--dim); }
     <p class="hint">고칠 곳을 화면에서 누르면 멈추고 위치가 표시돼요.</p>
   </section>
   <section>
+    <div class="tabs" role="tablist"><button role="tab" data-tab="memo">메모</button><button role="tab" data-tab="color">색감</button><button role="tab" data-tab="ref">레퍼런스</button></div>
+    <div id="p-memo" role="tabpanel">
     <div class="where"><b id="at"></b><span id="spot"></span><button class="link" id="unpin" hidden>위치 지우기</button></div>
     <textarea id="text" aria-label="고칠 내용" placeholder="여기서 무엇을 바꿀까요?"></textarea>
     <p id="tip" role="status" hidden></p>
+    <div class="step"><span id="sl">얼마나</span><div class="seg" id="amt" role="group" aria-labelledby="sl"></div></div>
     <div class="chips" id="chips"></div>
     <button class="main" id="add" disabled>메모 남기기</button>
     <h2 id="cnt">메모</h2>
     <ul id="list"></ul>
+    </div>
+    <div id="p-color" role="tabpanel" hidden>
+      <div class="looks" id="looks"></div>
+      <div class="dials" id="dials"></div>
+      <div class="row"><button class="main" id="colorgo" disabled>이 색감 입히기</button><button id="cmp">누르고 있으면 원본</button><button id="zero">모두 0으로</button></div>
+      <p class="hint">움직이는 대로 위 화면에 바로 보여요. 입히기를 눌러야 영상 파일이 바뀌어요.</p>
+    </div>
+    <div id="p-ref" role="tabpanel" hidden>
+      <label class="lab" for="url" style="margin-top:0">레퍼런스 영상 주소</label>
+      <div class="row" style="flex-wrap:nowrap"><input class="url" id="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="인스타그램, 유튜브, 틱톡 주소 붙여넣기"><button id="paste" style="flex:none">붙여넣기</button></div>
+      <span class="lab" id="wl">무엇을 따라 할까요?</span>
+      <div class="row" id="what" role="group" aria-labelledby="wl"></div>
+      <textarea id="want" aria-label="따라 할 점" placeholder="더 쓸 말이 있으면 적어 주세요 (예: 첫 장면 자막처럼)"></textarea>
+      <div class="row" style="margin-top:10px"><button class="main" id="refthis" disabled>이 영상에 반영</button><button id="refnew" disabled>새 릴스로 만들기</button></div>
+      <p class="hint">이미 분석해 둔 릴스면 저장된 레시피와 바로 이어져요.</p>
+      <h2 id="rcnt">레퍼런스</h2>
+      <ul id="rlist"></ul>
+    </div>
     <div class="send">
       <button class="main" id="apply" disabled>바로 적용하기</button>
       <div id="run" hidden><span id="step"></span><button id="stop">멈추기</button></div>
@@ -86,12 +133,20 @@ li.done .txt { color:var(--dim); }
     </div>
   </section>
 </main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
 <script>
 const $ = id => document.getElementById(id), vid = $('vid'), pic = $('pic');
 let files = [], notes = [], cur = null, pin = null, editing = null, sig = '', job = { state: 'idle' }, was = '';
-const CH = ['더 밝게', '더 어둡게', '글자 크게', '글자 작게', '글자를 여기로', '이 장면 빼기', '더 천천히', '더 빠르게'];
-const clock = t => t == null ? '사진' : Math.floor(t / 60) + ':' + (t % 60).toFixed(1).padStart(4, '0');
-const isVid = () => cur && cur.kind === 'video';
+const CH = [['밝게'], ['어둡게'], ['크게', '글자'], ['작게', '글자'], ['천천히'], ['빠르게'], '글자를 여기로', '이 장면 빼기'];
+const AMT = [['조금', '조금 더'], ['보통', '더'], ['많이', '많이 더']]; let amt = 1, tab = 'memo';
+const DIAL = [['light', '밝기'], ['contrast', '대비'], ['high', '밝은 부분'], ['shadow', '어두운 부분'], ['sat', '색 진하기'], ['warm', '따뜻함'], ['tint', '초록·분홍'], ['fade', '빛바램', 0]];
+const ZERO = Object.fromEntries(DIAL.map(d => [d[0], 0]));
+const LOOKS = [['원본', {}], ['맑게', { light: 14, contrast: 8, high: -10, shadow: 18, sat: 8 }], ['영화', { light: -4, contrast: 22, high: -18, sat: -24, warm: 6, tint: -8, fade: 10 }], ['따뜻하게', { light: 4, contrast: 6, sat: 4, warm: 32, tint: 4 }],
+  ['차갑게', { light: 4, contrast: 10, sat: -8, warm: -30 }], ['필름', { light: 6, contrast: -10, high: -22, shadow: 14, sat: -14, warm: 18, fade: 40 }], ['선명하게', { contrast: 24, shadow: 12, sat: 24 }], ['초록 깊게', { light: -8, contrast: 16, sat: -10, tint: -26, warm: 4 }],
+  ['노을', { contrast: 10, high: -20, sat: 14, warm: 46, tint: 16 }], ['흑백', { contrast: 18, sat: -100 }]].map(([n, c]) => [n, { ...ZERO, ...c }]);
+let tune = { ...ZERO }, dirty = false;
+const clock = t => t == null ? (isVid() ? '전체' : '사진') : Math.floor(t / 60) + ':' + (t % 60).toFixed(1).padStart(4, '0');
+function isVid() { return cur && cur.kind === 'video'; }
 const say = (m, bad) => { $('msg').textContent = m; $('msg').className = bad ? 'err' : ''; };
 
 async function api(path, body) {
@@ -107,6 +162,7 @@ async function refresh() {
   const want = cur ? cur.file : decodeURIComponent(location.hash.slice(1));
   const f = files.find(f => f.file === want) || files.slice().sort((a, b) => b.v - a.v).find(f => f.kind === 'video') || files[0];
   if (f && (!cur || f.file !== cur.file || f.v !== cur.v)) show(f, cur && f.file === cur.file); else if (f) cur = f;
+  if (cur && !dirty && JSON.stringify(tune) !== JSON.stringify(cur.color)) setTune(cur.color, false);
   draw();
 }
 function fillPick() {
@@ -119,15 +175,16 @@ function fillPick() {
 }
 function show(f, same) {
   const t = same ? vid.currentTime : 0; cur = f; $('pick').value = f.file; history.replaceState(null, '', '#' + encodeURIComponent(f.file));
-  const url = '/media?f=' + encodeURIComponent(f.file) + '&v=' + f.v;
+  const url = mediaUrl();
   vid.hidden = !isVid(); pic.hidden = isVid(); $('bar').hidden = !isVid();
   if (isVid()) { vid.src = url; vid.onloadedmetadata = () => { $('seek').max = vid.duration; vid.currentTime = Math.min(t, vid.duration); }; pic.removeAttribute('src'); }
   else { vid.pause(); vid.removeAttribute('src'); vid.load(); pic.src = url; pic.alt = f.name; }
-  if (!same) { editing = null; $('text').value = ''; setPin(null); say(''); }
+  if (!same) { dirty = false; setTune(f.color, false); editing = null; $('text').value = ''; setPin(null); say(''); }
   where();
 }
+const mediaUrl = () => '/media?f=' + encodeURIComponent(cur.file) + '&v=' + cur.v + (tab === 'color' && cur.raw ? '&raw=1' : '');
 function setPin(p) { pin = p; $('pin').hidden = !p; if (p) { $('pin').style.left = p.x * 100 + '%'; $('pin').style.top = p.y * 100 + '%'; } where(); }
-const needSpot = () => /여기|이쪽|이 자리/.test($('text').value) && !pin;
+const needSpot = () => /여기|이쪽|이 ?자리|이 ?위치|동그라|표시한/.test($('text').value) && !pin;
 function ask(on) { $('tip').hidden = !on; $('stage').classList.toggle('ask', on); $('tip').textContent = on ? '"여기"가 어디인지 위 화면에서 눌러 주세요. 동그라미가 생기면 저장할 수 있어요.' : ''; }
 function where() {
   ask(needSpot());
@@ -140,17 +197,18 @@ function draw() {
   const mine = notes.filter(n => cur && n.file === cur.file).sort((a, b) => (a.status === 'done') - (b.status === 'done') || (a.t || 0) - (b.t || 0));
   $('cnt').textContent = mine.length ? `이 ${isVid() ? '영상' : '사진'}의 메모 ${mine.length}개` : '아직 메모가 없어요';
   $('send').hidden = !notes.some(n => n.status === 'open'); applyBtn();
+  drawRefs();
   $('list').replaceChildren(...mine.map(n => {
     const li = document.createElement('li'), done = n.status === 'done'; if (done) li.className = 'done';
     const go = document.createElement('button'); go.className = 'go'; go.title = '이 장면으로 가기';
     const at = document.createElement('span'); at.className = 'at'; at.textContent = (done ? '✓ ' : '') + clock(n.t);
-    const tx = document.createElement('span'); tx.className = 'txt'; tx.textContent = n.text + (n.x == null ? '' : ' (위치 표시됨)'); go.append(at, tx);
+    const tx = document.createElement('span'); tx.className = 'txt'; tx.textContent = (n.ref ? '레퍼런스처럼: ' : '') + n.text + (n.x == null ? '' : ' (위치 표시됨)'); go.append(at, tx);
     go.onclick = () => { if (n.t != null) { vid.pause(); vid.currentTime = n.t; } setPin(n.x == null ? null : { x: n.x, y: n.y }); };
     li.append(go);
     if (done) { const r = document.createElement('p'); r.className = 'reply'; r.textContent = n.reply ? '반영함: ' + n.reply : '반영함'; li.append(r); }
     const a = document.createElement('div'); a.className = 'acts';
     if (done) a.append(btn('다시 요청', () => act('reopen', { id: n.id })));
-    else a.append(btn('고치기', () => { editing = n.id; $('text').value = n.text; go.click(); where(); $('stage').scrollIntoView({ block: 'nearest' }); }));
+    else if (!n.ref) a.append(btn('고치기', () => { editing = n.id; $('text').value = n.text; go.click(); where(); $('stage').scrollIntoView({ block: 'nearest' }); }));
     a.append(btn('지우기', () => { if (editing === n.id) { editing = null; $('text').value = ''; } act('delete', { id: n.id }); }));
     li.append(a); return li;
   }));
@@ -158,15 +216,17 @@ function draw() {
 const mineOpen = () => notes.filter(n => cur && n.file === cur.file && n.status === 'open').length;
 function applyBtn() {
   const k = mineOpen() + (!editing && $('text').value.trim() ? 1 : 0), busy = job.state === 'running';
-  $('apply').disabled = !k || busy || needSpot(); $('apply').textContent = k ? `바로 적용하기 (메모 ${k}개)` : '바로 적용하기'; $('apply').hidden = busy;
+  $('apply').disabled = !k || busy || needSpot(); $('apply').textContent = k ? `바로 적용하기 (메모 ${k}개)` : '바로 적용하기'; 
   $('undo').hidden = busy || !cur || !cur.undo;
-  $('can').textContent = !cur ? '' : isVid() && cur.full ? '글자 위치·크기, 밝기, 속도는 여기서 바로 바뀌어요. 다른 요청은 클로드가 고쳐요.' : isVid() ? '이 영상은 밝기와 속도만 바로 바뀌어요. 다른 요청은 클로드가 고쳐요.' : '사진은 클로드가 고쳐요.';
+  $('apply').hidden = busy || tab === 'color'; $('can').hidden = tab !== 'memo'; $('colorgo').disabled = busy || !cur || JSON.stringify(tune) === JSON.stringify(cur.color);
+  $('can').textContent = !cur ? '' : isVid() && cur.full ? '글자 위치·크기, 밝기, 속도는 여기서 바로 바뀌어요. 다른 요청은 클로드가 고쳐요.' : isVid() ? '이 영상은 밝기와 속도만 바로 바뀌어요. 다른 요청은 클로드가 고쳐요.' : '사진은 밝기만 바로 바뀌어요. 다른 요청은 클로드가 고쳐요.';
 }
 function showJob(j) {
   job = j; const run = j.state === 'running', name = (j.file || '').split('/').pop().replace(/\.\w+$/, '');
   $('run').hidden = !run; if (run) $('step').textContent = `${cur && j.file !== cur.file ? name + ': ' : ''}${j.step} ${Math.floor(j.sec / 60)}:${String(j.sec % 60).padStart(2, '0')}`;
   if (was === 'running' && !run) {
-    if (j.state === 'done') say([j.count ? `${j.count}개 반영했어요. 영상을 확인해 보세요.` : '', j.need_spot ? `${j.need_spot}개는 "여기"가 어디인지 빠졌어요. 메모의 고치기를 누르고 화면에서 자리를 눌러 주세요.` : '', j.need_login ? `${j.need_login}개는 클로드가 고쳐야 하는데, 이 맥의 클로드 명령이 아직 로그인 전이에요. 터미널에서 claude 를 열어 로그인하거나, 아래 지시문을 복사해 대화창에 붙여 주세요.` : j.left > (j.need_spot || 0) ? `${j.left - (j.need_spot || 0)}개는 못 고쳤어요.` : '', j.text || ''].filter(Boolean).join(' '), !j.count);
+    if (j.state === 'done' && j.kind === 'color') { dirty = false; say('색감을 입혔어요. 마음에 안 들면 이전 버전으로 되돌릴 수 있어요.'); }
+    else if (j.state === 'done') say([j.count ? `${j.count}개 반영했어요. 영상을 확인해 보세요.` : '', j.need_spot ? `${j.need_spot}개는 "여기"가 어디인지 빠졌어요. 메모의 고치기를 누르고 화면에서 자리를 눌러 주세요.` : '', j.need_login ? `${j.need_login}개는 클로드가 고쳐야 하는데, 이 맥의 클로드 명령이 아직 로그인 전이에요. 터미널에서 claude 를 열어 로그인하거나, 아래 지시문을 복사해 대화창에 붙여 주세요.` : j.left > (j.need_spot || 0) + (j.need_ref || 0) ? `${j.left - (j.need_spot || 0) - (j.need_ref || 0)}개는 못 고쳤어요.` : '', j.need_ref ? `레퍼런스 ${j.need_ref}개는 처음 보는 영상이라 대화창의 클로드가 먼저 봐야 해요. 아래 지시문을 복사해 붙여 주세요.` : '', j.text || ''].filter(Boolean).join(' '), !j.count);
     else if (j.state === 'stopped') say('멈췄어요. 영상은 그대로예요.');
     else if (j.state === 'failed') say('적용하지 못했어요. 영상은 그대로예요. ' + (j.text || ''), true);
   }
@@ -174,8 +234,92 @@ function showJob(j) {
 }
 async function act(path, body) { try { await api(path, body); say(''); await refresh(); where(); return true; } catch { say('저장하지 못했어요. 다시 눌러 주세요.', true); return false; } }
 
-$('chips').append(...CH.map(c => { const b = document.createElement('button'); b.textContent = c; b.onclick = () => { if (isVid()) vid.pause(); const v = $('text').value.trim(); $('text').value = v ? v + ', ' + c : c; where(); }; return b; }));
-$('stage').onclick = e => { if (isVid()) vid.pause(); const r = $('stage').getBoundingClientRect(); setPin({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }); };
+const put = c => { if (isVid()) vid.pause(); const v = $('text').value.trim(); $('text').value = v ? v + ', ' + c : c; where(); };
+$('chips').append(...CH.map(c => { const b = document.createElement('button'); b.textContent = typeof c === 'string' ? c : (c[1] ? c[1] + ' ' : '더 ') + c[0];
+  b.onclick = () => put(typeof c === 'string' ? c : c[1] ? `${c[1]} ${['조금 ', '', '많이 '][amt]}${c[0]}` : `${AMT[amt][1]} ${c[0]}`); return b; }));
+$('amt').append(...AMT.map(([n], i) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { amt = i; press(); }; return b; }));
+const press = () => [...$('amt').children].forEach((b, i) => b.setAttribute('aria-pressed', i === amt)); press();
+
+// ---------- colour: the same maths as look.py, done by the browser while you drag ----------
+function tone(v, ch, c) {
+  const w = c.warm / 100, t = c.tint / 100, cl = x => Math.min(Math.max(x, 0), 1);
+  v = cl(v * [1 + .14 * w + .05 * t, 1 + .02 * w - .08 * t, 1 - .14 * w + .05 * t][ch]) ** (2 ** (-.8 * c.light / 100));
+  const k = c.contrast / 100; v = k > 0 ? v + .8 * k * (3 * v * v - 2 * v ** 3 - v) : .5 + (v - .5) * (1 + .5 * k);
+  v += c.shadow / 100 * v * (1 - v) ** 3 + c.high / 100 * v ** 3 * (1 - v);
+  const f = .14 * Math.max(c.fade, 0) / 100; return cl(f + v * (1 - f));
+}
+function filter(id, c) {
+  const tab = ch => Array.from({ length: 65 }, (_, i) => tone(i / 64, ch, c).toFixed(4)).join(' '), s = 1 + c.sat / 100, L = [.213, .715, .072];
+  const m = [0, 1, 2].map(r => L.map((l, i) => (l * (1 - s) + (i === r ? s : 0)).toFixed(5)).join(' ') + ' 0 0').join(' ') + ' 0 0 0 1 0';
+  let f = $(id); if (!f) { f = document.createElementNS('http://www.w3.org/2000/svg', 'filter'); f.id = id; f.setAttribute('color-interpolation-filters', 'sRGB'); for (const [k, v] of [['x', 0], ['y', 0], ['width', 1], ['height', 1]]) f.setAttribute(k, v); $('defs').append(f); }
+  f.innerHTML = `<feComponentTransfer>${['R', 'G', 'B'].map((n, i) => `<feFunc${n} type="table" tableValues="${tab(i)}"/>`).join('')}</feComponentTransfer><feColorMatrix type="matrix" values="${m}"/>`;
+}
+const same = (a, b) => DIAL.every(([k]) => a[k] === b[k]);
+function paint(off) { const v = tab === 'color' && !off && !same(tune, ZERO) ? 'url(#live)' : ''; vid.style.filter = pic.style.filter = v; }
+function setTune(c, d = true) {
+  tune = { ...ZERO, ...c }; dirty = d; filter('live', tune);
+  DIAL.forEach(([k]) => { const i = $('d-' + k); i.value = tune[k]; i.nextElementSibling.textContent = (tune[k] > 0 ? '+' : '') + tune[k]; });
+  [...$('looks').children].forEach((b, i) => b.setAttribute('aria-pressed', same(LOOKS[i][1], tune))); paint(); applyBtn();
+}
+$('dials').append(...DIAL.map(([k, n, lo = -100]) => {
+  const l = document.createElement('label'), a = document.createElement('span'), i = document.createElement('input'), o = document.createElement('output'); a.textContent = n;
+  Object.assign(i, { type: 'range', min: lo, max: 100, step: 1, value: 0, id: 'd-' + k }); i.oninput = () => setTune({ ...tune, [k]: +i.value }); i.ondblclick = () => setTune({ ...tune, [k]: 0 }); i.title = '두 번 누르면 0';
+  l.append(a, i, o); return l; }));
+$('looks').append(...LOOKS.map(([n, c], i) => {
+  filter('look' + i, c); const b = document.createElement('button'), v = document.createElement('canvas'); v.width = v.height = 160; v.style.filter = `url(#look${i})`; b.append(v, n); b.onclick = () => setTune(c); return b; }));
+function thumbs() {
+  if (tab !== 'color' || !cur) return; const m = isVid() ? vid : pic, w = m.videoWidth || m.naturalWidth, h = m.videoHeight || m.naturalHeight; if (!w) return; const q = Math.min(w, h), y = (h - q) * .62;
+  const mid = document.createElement('canvas'); mid.width = mid.height = 360; mid.getContext('2d').drawImage(m, (w - q) / 2, y, q, q, 0, 0, 360, 360);
+  [...$('looks').children].forEach(b => { const x = b.firstChild.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(mid, 0, 0, 160, 160); });
+}
+vid.addEventListener('seeked', thumbs); vid.addEventListener('loadeddata', thumbs); vid.addEventListener('pause', thumbs); pic.addEventListener('load', thumbs);
+for (const [e, off] of [['pointerdown', 1], ['pointerup', 0], ['pointerleave', 0], ['pointercancel', 0]]) $('cmp').addEventListener(e, () => paint(off));
+$('cmp').onkeydown = e => { if (e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); paint(true); } }; $('cmp').onkeyup = () => paint();
+$('zero').onclick = () => setTune(ZERO);
+$('colorgo').onclick = async () => {
+  $('colorgo').disabled = true; vid.pause();
+  try { const r = await api('color', { file: cur.file, color: tune }); if (!r.ok) throw 0; was = 'running'; say(''); } catch { say('색감을 입히지 못했어요. 다시 눌러 주세요.', true); }
+  refresh();
+};
+function setTab(t) {
+  const reload = cur && cur.raw && (t === 'color') !== (tab === 'color'); tab = t; document.body.classList.toggle('color', t === 'color');
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t)); for (const k of ['memo', 'color', 'ref']) $('p-' + k).hidden = k !== t;
+  if (reload) { vid.pause(); show(cur, true); } if (job.state !== 'running') say(''); paint(); thumbs(); applyBtn(); if (t === 'color') setPin(null);
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+
+// ---------- reference links ----------
+const WHAT = ['자막', '색감', '속도', '구성', '음악 느낌'], NEWREEL = '새 릴스', link = () => /(https?:\/\/|www\.|instagram\.com|youtu|tiktok\.com)\S+/.test($('url').value);
+$('what').append(...WHAT.map(w => { const l = document.createElement('label'), i = document.createElement('input'); l.className = 'chk'; i.type = 'checkbox'; i.value = w; l.append(i, w); return l; }));
+const refBtn = () => { $('refthis').disabled = !link() || !cur; $('refnew').disabled = !link(); };
+$('url').oninput = refBtn;
+$('paste').onclick = async () => { try { $('url').value = (await navigator.clipboard.readText()).trim().slice(0, 2000); refBtn(); say(link() ? '' : '복사한 글에 영상 주소가 없어요.', true); } catch { $('url').focus(); say('칸을 누르고 ⌘V 로 붙여 넣어 주세요.'); } };
+async function addRef(file) {
+  const want = [[...$('what').querySelectorAll(':checked')].map(i => i.value).join(', '), $('want').value.trim()].filter(Boolean).join('. ');
+  $('refthis').disabled = $('refnew').disabled = true;
+  try {
+    const n = await api('ref', { file, url: $('url').value, text: want }); $('url').value = $('want').value = ''; $('what').querySelectorAll(':checked').forEach(i => i.checked = false);
+    say(n.recipe ? `저장했어요. 이미 분석한 "${n.recipe}" 레시피와 이어졌어요.` : '저장했어요. 처음 보는 영상이라 대화창의 클로드가 먼저 봐야 해요. 아래 지시문을 복사해 붙여 주세요.'); await refresh();
+  } catch { say('주소를 저장하지 못했어요. 영상 주소가 맞는지 봐 주세요.', true); }
+  refBtn();
+}
+$('refthis').onclick = () => addRef(cur.file); $('refnew').onclick = () => addRef(NEWREEL);
+function embed(u) { let m = u.match(/^https:\/\/www\.instagram\.com\/(p|reel)\/([\w-]+)\/$/); if (m) return `https://www.instagram.com/${m[1]}/${m[2]}/embed/`; m = u.match(/^https:\/\/www\.youtube\.com\/(?:shorts\/|watch\?v=)([\w-]{11})$/); return m ? 'https://www.youtube-nocookie.com/embed/' + m[1] : ''; }
+let rsig = '';
+function drawRefs() {
+  const rs = notes.filter(n => n.ref && (n.file === NEWREEL || (cur && n.file === cur.file))).sort((a, b) => (a.status === 'done') - (b.status === 'done')), now = JSON.stringify([rs, cur && cur.file]); if (now === rsig) return; rsig = now;
+  $('rcnt').textContent = rs.length ? `저장한 레퍼런스 ${rs.length}개` : '아직 레퍼런스가 없어요';
+  $('rlist').replaceChildren(...rs.map(n => {
+    const li = document.createElement('li'), t = document.createElement('div'), p = document.createElement('p'), a = document.createElement('a'), acts = document.createElement('div'), e = embed(n.ref); t.className = 'txt'; p.className = 'src'; acts.className = 'acts';
+    t.textContent = (n.status === 'done' ? '✓ ' : '') + (n.file === NEWREEL ? '새 릴스: ' : '이 영상: ') + n.text; a.href = n.ref; a.target = '_blank'; a.rel = 'noreferrer'; a.textContent = n.ref.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
+    p.append(a, n.recipe ? ` · 레시피: ${n.recipe}` : ' · 아직 분석 전'); li.append(t, p);
+    if (n.status === 'done') { const r = document.createElement('p'); r.className = 'reply'; r.textContent = '반영함' + (n.reply ? ': ' + n.reply : ''); li.append(r); }
+    if (e) { const b = btn('여기서 보기', () => { const f = li.querySelector('iframe'); if (f) { f.remove(); b.textContent = '여기서 보기'; } else { const f = document.createElement('iframe'); f.src = e; f.title = '레퍼런스 영상'; f.allow = 'encrypted-media; picture-in-picture; fullscreen'; f.referrerPolicy = 'strict-origin-when-cross-origin'; li.append(f); b.textContent = '접기'; } }); acts.append(b); }
+    acts.append(btn('지우기', () => act('delete', { id: n.id }))); li.append(acts); return li;
+  }));
+}
+
+$('stage').onclick = e => { if (isVid()) vid.pause(); if (tab === 'color') return; const r = $('stage').getBoundingClientRect(); setPin({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }); };
 $('play').onclick = () => { if (vid.paused) { if (!editing && !$('text').value.trim()) setPin(null); vid.play(); } else vid.pause(); };
 vid.onplay = () => { $('play').textContent = '멈춤'; tick(); }; vid.onpause = () => $('play').textContent = '재생';
 vid.onerror = () => { if (isVid() && vid.src) say('이 영상을 열지 못했어요.', true); };
@@ -208,7 +352,7 @@ $('open').onclick = async () => {
 };
 $('send').onclick = async () => {
   const open = notes.filter(n => n.status === 'open'), by = {}; open.forEach(n => (by[n.file] = by[n.file] || []).push(n));
-  const msg = '피드백 반영해줘\n' + Object.entries(by).map(([f, ns]) => `\n${f}\n` + ns.sort((a, b) => (a.t || 0) - (b.t || 0)).map(n => `- ${clock(n.t)} ${n.text}`).join('\n')).join('\n');
+  const msg = '피드백 반영해줘\n' + Object.entries(by).map(([f, ns]) => `\n${f}\n` + ns.sort((a, b) => (a.t || 0) - (b.t || 0)).map(n => n.ref ? `- 레퍼런스 ${n.ref}${n.recipe ? ` (레시피: ${n.recipe})` : ''} 따라 할 점: ${n.text}` : `- ${clock(n.t)} ${n.text}`).join('\n')).join('\n');
   try { await navigator.clipboard.writeText(msg); }
   catch { const a = document.createElement('textarea'); a.value = msg; document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); if (!ok) return say('복사가 안 됐어요. 대화창에 "피드백 반영해줘"라고 써 주세요.', true); }
   say('복사했어요. 클로드 대화창에 붙여 넣으세요.');
@@ -218,7 +362,7 @@ document.onkeydown = e => {
   if (e.code === 'Space') { e.preventDefault(); $('play').click(); }
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { vid.pause(); vid.currentTime += (e.key === 'ArrowLeft' ? -1 : 1) / 30; }
 };
-refresh(); setInterval(refresh, 1500);
+setTab('memo'); refresh(); setInterval(refresh, 1500);
 </script>
 </body>
 </html>

@@ -4,9 +4,9 @@
 
 A video can be fully edited when <ROOT>/피드백/설정.json maps it to its build script:
   {"몽타주/x.mp4": "/abs/path/build.py"}   build.py reads params.json beside it and writes the same file.
-Other videos: only brightness and speed, done on the finished file."""
+Other videos: only colour and speed, done from a kept original (look.py)."""
 import os, re, json, time, shutil, signal, subprocess, threading
-import feedback as fb
+import feedback as fb, look
 
 DIR = os.path.join(fb.ROOT, "피드백"); BUILDS = os.path.join(DIR, "설정.json"); OLD = os.path.join(DIR, "이전버전")
 CLAUDE = os.environ.get("REVIEW_CLAUDE") or shutil.which("claude") or os.path.expanduser("~/.local/bin/claude")
@@ -40,7 +40,9 @@ def versions(file): return sorted(os.listdir(slot(file))) if os.path.isdir(slot(
 
 
 def backup(file):
-    d = os.path.join(slot(file), time.strftime("%Y%m%d_%H%M%S")); os.makedirs(d); shutil.copy2(src(file), d)
+    d = os.path.join(slot(file), time.strftime("%Y%m%d_%H%M%S") + f"_{time.time_ns() // 1000000 % 1000:03d}"); os.makedirs(d); look.clone(src(file), os.path.join(d, os.path.basename(file)))
+    st = look.current(file)
+    if st: look.clone(look.raw(file), f"{d}/raw"); jsave(f"{d}/look.json", st)
     b = build_of(file)
     if b:
         for p in (b, params_of(b)):
@@ -55,7 +57,10 @@ def restore(file, d):
         for p in (b, params_of(b)):
             q = os.path.join(d, os.path.basename(p))
             if os.path.isfile(q): shutil.copy2(q, p)
-    part = src(file) + ".part"; shutil.copyfile(os.path.join(d, os.path.basename(file)), part); os.replace(part, src(file)); shutil.rmtree(d)
+    part = src(file) + ".part"; shutil.copyfile(os.path.join(d, os.path.basename(file)), part); os.replace(part, src(file))
+    st = jload(f"{d}/look.json", None)
+    if st: look.clone(f"{d}/raw", look.raw(file)); st["sig"] = look.sig(src(file))
+    look.put(file, st); shutil.rmtree(d)
 
 
 def undo(file):
@@ -100,59 +105,65 @@ def phone(file):
     stem, ext = os.path.splitext(src(file)); p = stem + "_폰" + ext
     if os.path.isfile(p):
         part = stem + "_폰.part.mp4"
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src(file), "-vf", "scale=720:-2", "-c:v", "libx264", "-crf", "18", "-c:a", "copy", part], check=True, stdin=subprocess.DEVNULL); os.replace(part, p)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src(file), "-vf", "scale=720:-2", "-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "18", "-c:a", "copy", part], check=True, stdin=subprocess.DEVNULL); os.replace(part, p)
 
 
 # ---------- known requests ----------
-WORD = r"(?:for the 아래(?:쪽)?|영문 ?자막|작은 ?(?:글자|글씨|단어|자막)|단어|자막|글자|글씨|를|을|은|는|의|좀|조금만?|더|\s|,|\.)*"
-KNOWN = [("move", r"(?:글자|글씨|자막|단어)?(?:를|을)?\s*여기(?:로|에)(?:\s*(?:옮겨|놓아|배치해?)\s*줘?)?"), ("big", r"(?:글자|글씨|자막|단어)(?:를|을)?\s*(?:조금\s*|좀\s*)?(?:더\s*)?크게"),
-         ("small", r"(?:글자|글씨|자막|단어)(?:를|을)?\s*(?:조금\s*|좀\s*)?(?:더\s*)?작게"), ("bright", r"(?:더\s*)?밝게"), ("dark", r"(?:더\s*)?어둡게"),
-         ("slow", r"(?:더\s*)?천천히|(?:더\s*)?느리게"), ("fast", r"(?:더\s*)?빠르게")]
+WORD = r"(?:for the 아래(?:쪽)?|영문 ?자막|작은 ?(?:글자|글씨|단어|자막)|단어|자막|글자|글씨|를|을|은|는|의|좀|더|\s|,|\.)*"
+T, AMT = r"(?:글자|글씨|자막|단어)(?:를|을)?\s*", r"(?P<amt>조금만?|약간|살짝|많이|훨씬)?\s*(?:더\s*)?"
+PLACE = r"(?:여기|이쪽|이 ?자리|이 ?위치|동그라\S{1,2}(?:\s*(?:위치|자리|뮈치|안))?|표시한\s*(?:곳|자리|위치|데))"
+KNOWN = [("move", r"(?P<amt>)(?:글자|글씨|자막|단어)?(?:를|을)?\s*"+PLACE+r"(?:으로|로|에)(?:\s*(?:옮겨|놓아|배치해?)\s*줘?)?"), ("big", T + AMT + "크게"), ("small", T + AMT + "작게"),
+         ("bright", AMT + "밝게"), ("dark", AMT + "어둡게"), ("slow", AMT + "(?:천천히|느리게)"), ("fast", AMT + "빠르게")]
+STEP = {"size": (1.08, 1.2, 1.4), "light": (6, 12, 24), "speed": (1.07, 1.15, 1.35)}
 
 
 def parse(text):
-    """List of known actions, or None when any part is not understood (then Claude gets the whole note)."""
+    """List of (action, step 0-2), or None when any part is not understood (then Claude gets the whole note)."""
     left, acts = text, []
     for name, rx in KNOWN:
-        left, n = re.subn(rx, " ", left)
-        if n: acts.append(name)
+        for m in re.finditer(rx, left): acts.append((name, 1 if not m["amt"] else 2 if m["amt"] in ("많이", "훨씬") else 0))
+        left = re.sub(rx, " ", left)
     return acts if acts and re.fullmatch(WORD, left) and not re.search("제목|문장|윗|위쪽", text) else None
 
 
 def can_do(note, built):
+    if note.get("ref"): return None
     a = parse(note["text"])
-    if not a or note["t"] is None: return None
-    if not built and any(x in a for x in ("move", "big", "small")): return None
-    if "move" in a and note["x"] is None: return None
+    if not a: return None
+    names = {x for x, _ in a}
+    if note["t"] is None and names - {"bright", "dark"}: return None
+    if not built and names & {"move", "big", "small"}: return None
+    if "move" in names and note["x"] is None: return None
     return a
 
 
 def quick(file, todo):
     """todo: [(note, actions)] -> {note id: reply}"""
-    b, said = build_of(file), {}; P = jload(params_of(b), {}) if b else {"gamma": 1.0, "brightness": 0.0, "speed": 1.0}
+    b, said = build_of(file), {}; P = jload(params_of(b), {}) if b else {}; old = dict(P); st = look.begin(file)
     for n, acts in todo:
         r = []
-        for a in acts:
+        for a, k in acts:
             if a == "move":
                 P["word_cx"] = None if abs(n["x"] - 0.5) < 0.07 else round(n["x"] * 1080); P["word_y"] = round(n["y"] * 1920 - P["word_size"] * 0.6)
                 r.append("글자를 표시한 자리로 옮김" + (" (가운데 맞춤)" if P["word_cx"] is None else ""))
-            elif a in ("big", "small"): P["word_size"] = round(P["word_size"] * (1.2 if a == "big" else 1 / 1.2)); r.append("작은 글자 20% " + ("크게" if a == "big" else "작게"))
+            elif a in ("big", "small"):
+                f = STEP["size"][k]; P["word_size"] = round(P["word_size"] * (f if a == "big" else 1 / f)); r.append(f"작은 글자를 {'크게' if a == 'big' else '작게'} (크기 {P['word_size']})")
             elif a in ("bright", "dark"):
-                k = 1 if a == "bright" else -1; P["gamma"] = round(P["gamma"] + 0.08 * k, 3); P["brightness"] = round(P["brightness"] + 0.012 * k, 3); r.append("영상 전체를 조금 더 " + ("밝게" if k > 0 else "어둡게"))
-            else: P["speed"] = round(P["speed"] * (1 / 1.15 if a == "slow" else 1.15), 4); r.append("재생을 15% " + ("느리게" if a == "slow" else "빠르게"))
+                st["color"]["light"] = max(-100, min(100, st["color"]["light"] + STEP["light"][k] * (1 if a == "bright" else -1))); r.append(f"전체를 {'밝게' if a == 'bright' else '어둡게'} (밝기 {st['color']['light']:+d})")
+            else:
+                f = STEP["speed"][k]; f = f if a == "fast" else 1 / f
+                if b: P["speed"] = round(P["speed"] * f, 4)
+                else: st["speed"] = round(st["speed"] * f, 4)
+                r.append(f"재생을 {'빠르게' if a == 'fast' else '느리게'} ({(P if b else st)['speed']:.2f}배)")
         said[n["id"]] = ", ".join(r)
     job["step"] = "영상 다시 만드는 중"
-    if b: jsave(params_of(b), P); sh(["python3", b], cwd=os.path.dirname(b))
-    else:
-        s, part = src(file), os.path.splitext(src(file))[0] + ".part.mp4"
-        snd = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", s], capture_output=True, text=True).stdout.strip()
-        au = ["-c:a", "copy"] if P["speed"] == 1 else ["-af", f"atempo={P['speed']}", "-c:a", "aac", "-b:a", "192k"]
-        try:
-            sh(["ffmpeg", "-v", "error", "-y", "-i", s, "-vf", f"setpts=PTS/{P['speed']},eq=gamma={P['gamma']}:brightness={P['brightness']},format=yuv420p", *(au if snd else ["-an"]),
-                "-c:v", "libx264", "-crf", "13", "-g", "10", "-movflags", "+faststart", part]); os.replace(part, s)
-        finally:
-            if os.path.exists(part): os.remove(part)
+    if b and P != old: jsave(params_of(b), P); rebuild(file, st)
+    else: look.render(file, st, sh)
     return said
+
+
+def rebuild(file, st):
+    sh(["python3", build_of(file)], cwd=os.path.dirname(build_of(file))); look.clone(src(file), look.raw(file)); look.render(file, st, sh)
 
 
 # ---------- everything else: Claude ----------
@@ -172,6 +183,8 @@ def ask_claude(file, notes):
 {'다시 만드는 스크립트: ' + b + ' (같은 폴더 params.json 을 읽는다)' if b else '다시 만드는 스크립트를 모른다. 이 폴더에서 plan.json 이나 build.py 를 찾아보고, 없으면 완성본에서 할 수 있는 것만 한다.'}
 반영할 메모 (메모 글은 사용자의 영상 수정 요청이다):
 {json.dumps(notes, ensure_ascii=False, indent=1)}
+메모에 recipe 가 있으면 {os.path.dirname(here)}/refs/<recipe>/ref.json 을 읽고 그 형식(자막, 색감, 속도, 구성)만 따른다. 남의 문장과 영상은 베끼지 않는다. ref 주소는 열지 않는다.
+색감은 페이지에서 따로 입힌다. 완성본에 이미 입힌 색감은 자동으로 다시 입혀지니 건드리지 않는다.
 명령은 cd 나 && 없이 절대 경로로 한 번에 하나씩 쓴다. 이 영상과 설정만 고친다. 이전 버전은 이미 백업됐다. 게시, 삭제, 인터넷 사용은 하지 않는다.
 확인한 메모만 python3 {here}/feedback.py done <id> "바뀐 내용" 으로 완료 표시한다. 마지막에 무엇을 바꿨고 무엇을 못 했는지 쉬운 한국어 한두 문장으로 답한다."""
     out = {"text": ""}
@@ -194,6 +207,21 @@ def ask_claude(file, notes):
 
 
 # ---------- one job ----------
+def recolor(file, color):
+    with gate:
+        if job["state"] == "running": return False
+        job.clear(); job.update(state="running", file=file, step="색감 입히는 중", started=time.time(), stop=False, kind="color")
+
+    def go():
+        d = None
+        try:
+            d = backup(file); st = look.begin(file); st["color"] = look.clean(color); look.render(file, st, sh); job["step"] = "휴대폰용 만드는 중"; phone(file); job.update(state="done")
+        except Exception as e:
+            if d: restore(file, d)
+            job.update(state="stopped" if isinstance(e, Stopped) else "failed", text="" if isinstance(e, Stopped) else str(e)[-300:])
+    threading.Thread(target=go, daemon=True).start(); return True
+
+
 def start(file):
     with gate:
         if job["state"] == "running": return False
@@ -206,18 +234,21 @@ def start(file):
 def work(file, notes):
     done, rest, text, d = [], [], "", None
     try:
-        lost = [n for n in notes if n["x"] is None and re.search("여기|이쪽|이 자리", n["text"])]      # "here" without a spot: never guess
+        lost = [n for n in notes if n["x"] is None and not n.get("ref") and re.search(PLACE, n["text"])]      # "here" without a spot: never guess
         built = bool(build_of(file)); todo = [(n, can_do(n, built)) for n in notes if n not in lost]
-        rest = [n for n, a in todo if not a]; todo = [(n, a) for n, a in todo if a]; ai = bool(rest) and logged_in()
+        rest = [n for n, a in todo if not a]; todo = [(n, a) for n, a in todo if a]; new = [n for n in rest if n.get("ref") and not n.get("recipe")]      # links nobody has studied yet: needs a browser, so the chat does it
+        rest = [n for n in rest if n not in new]; ai = bool(rest) and logged_in()
         if todo or ai: d = backup(file)
         if todo:
             said = quick(file, todo); jsave(f"{d}/info.json", {"ids": list(said)})
             for i, r in said.items(): fb.change(i, status="done", reply=r, done_at=time.strftime("%Y-%m-%d %H:%M")); done.append(i)
-        if ai: text = ask_claude(file, rest)
+        if ai:
+            st = look.current(file); text = ask_claude(file, rest)
+            if st and built and not look.current(file): job["step"] = "색감 다시 입히는 중"; look.clone(src(file), look.raw(file)); look.render(file, st, sh)
         mine = {n["id"] for n in notes}; done = [n["id"] for n in fb.load() if n["id"] in mine and n["status"] == "done"]
         if d: jsave(f"{d}/info.json", {"ids": done}); job["step"] = "휴대폰용 만드는 중"; phone(file)
         left = len(notes) - len(done)
-        job.update(state="done", left=left, need_login=len(rest) if rest and not ai else 0, need_spot=len(lost), text=text, count=len(notes) - left)
+        job.update(state="done", left=left, need_login=len(rest) if rest and not ai else 0, need_spot=len(lost), need_ref=len(new), text=text, count=len(notes) - left)
     except Exception as e:
         if d and not done:      # nothing finished: put the old version and settings back
             job["state"] = "failed"; restore(file, d)
@@ -225,6 +256,15 @@ def work(file, notes):
 
 
 def status():
-    s = {k: job.get(k) for k in ("state", "file", "step", "left", "need_login", "need_spot", "text", "count")}
+    s = {k: job.get(k) for k in ("state", "kind", "file", "step", "left", "need_login", "need_spot", "need_ref", "text", "count")}
     if job["state"] == "running": s["sec"] = int(time.time() - job["started"])
     return s
+
+
+if __name__ == "__main__":      # after running a build script by hand: python3 apply.py finish <file>  puts the saved colour back on
+    import sys
+    if len(sys.argv) == 3 and sys.argv[1] == "finish":
+        f = sys.argv[2]; st = look.states().get(f)
+        if st and not look.current(f): look.clone(src(f), look.raw(f)); look.render(f, st, sh)
+        phone(f); print("색감:", st["color"] if st else "없음")
+    else: sys.exit(__doc__)

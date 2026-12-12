@@ -31,9 +31,9 @@ def save(notes):
     os.replace(tmp, STORE)
 
 
-def add(file, t, text, x=None, y=None):
+def add(file, t, text, x=None, y=None, **more):
     n = {"id": uuid.uuid4().hex[:6], "file": file, "t": t, "x": x, "y": y, "text": text, "status": "open",
-         "created": time.strftime("%Y-%m-%d %H:%M"), "reply": "", "done_at": ""}
+         "created": time.strftime("%Y-%m-%d %H:%M"), "reply": "", "done_at": "", **more}
     with locked(): notes = load(); notes.append(n); save(notes)
     return n
 
@@ -52,7 +52,7 @@ def remove(nid):
     return len(left) != len(notes)
 
 
-def clock(t): return "사진" if t is None else f"{int(t // 60)}:{t % 60:05.2f}"
+def clock(t): return "전체" if t is None else f"{int(t // 60)}:{t % 60:05.2f}"
 
 
 if __name__ == "__main__":
@@ -61,7 +61,7 @@ if __name__ == "__main__":
         shown = [n for n in load() if "--all" in sys.argv or n["status"] == "open"]
         for n in sorted(shown, key=lambda n: (n["file"], n["t"] or 0)):
             spot = "" if n["x"] is None else f"  위치 x={n['x']:.0%} y={n['y']:.0%}"
-            print(f"[{n['id']}] {'✓' if n['status'] == 'done' else '·'} {n['file']}  {clock(n['t'])}{spot}\n      {n['text']}")
+            print(f"[{n['id']}] {'✓' if n['status'] == 'done' else '·'} {n['file']}  {clock(n['t'])}{spot}\n      {n['text']}" + (f"\n      레퍼런스: {n['ref']}" + (f"  (레시피: {n['recipe']})" if n.get("recipe") else "  (아직 레시피 없음)") if n.get("ref") else ""))
         print(f"{len(shown)}개")
     elif cmd == "shot":
         from PIL import Image, ImageDraw
@@ -69,7 +69,7 @@ if __name__ == "__main__":
         seek = [] if n["t"] is None else ["-ss", str(n["t"])]
         subprocess.run(["ffmpeg", "-v", "error", "-y", *seek, "-i", src, "-frames:v", "1", "-q:v", "2", sys.argv[3]], check=True)
         if n["x"] is not None:
-            im = Image.open(sys.argv[3]).convert("RGB"); w, h = im.size; r = w * 0.05; cx, cy = n["x"] * w, n["y"] * h
+            im = Image.open(sys.argv[3]).convert("RGB"); w, h = im.size; r = w * 0.025; cx, cy = n["x"] * w, n["y"] * h
             ImageDraw.Draw(im).ellipse((cx - r, cy - r, cx + r, cy + r), outline="#ff3b30", width=max(4, w // 150)); im.save(sys.argv[3], quality=92)
         print(sys.argv[3])
     elif cmd == "done":

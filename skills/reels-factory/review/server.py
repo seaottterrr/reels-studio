@@ -3,7 +3,7 @@ python3 server.py [port]   (REVIEW_ROOT = folder of finished videos)"""
 import os, sys, json, mimetypes, re, subprocess, threading
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
-import feedback as fb, apply as ap
+import feedback as fb, apply as ap, look, refs
 
 HERE = os.path.dirname(os.path.abspath(__file__)); PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 5188
 VID, IMG = (".mp4", ".mov"), (".jpg", ".jpeg", ".png")
@@ -29,6 +29,8 @@ def files():
         if p not in have and os.path.isfile(src := os.path.join(fb.ROOT, p)):
             stem, ext = os.path.splitext(os.path.basename(p))
             out.append({"file": p, "name": stem, "group": "파일창에서 연 것", "kind": "video" if ext.lower() in VID else "photo", "v": int(os.path.getmtime(src))})
+    sts = look.states()
+    for f in out: st = look.current(f["file"], sts.get(f["file"])) if f["file"] in sts else None; f["color"] = st["color"] if st else look.ZERO; f["raw"] = bool(st)
     for f in out: f["full"] = bool(ap.build_of(f["file"])); f["undo"] = len(ap.versions(f["file"]))
     return out
 
@@ -72,12 +74,13 @@ class App(BaseHTTPRequestHandler):
         u = urlparse(self.path); path = u.path
         if path == "/": return self.reply(open(f"{HERE}/index.html", "rb").read(), ctype="text/html; charset=utf-8")
         if path == "/api/state": return self.reply({"files": files(), "notes": fb.load(), "job": ap.status()})
-        if path == "/media": return self.media(parse_qs(u.query).get("f", [""])[0])
+        if path == "/media": q = parse_qs(u.query); return self.media(q.get("f", [""])[0], "raw" in q)
         self.reply({"error": "not found"}, 404)
 
-    def media(self, rel):
+    def media(self, rel, raw=False):
         p = os.path.realpath(os.path.join(fb.ROOT, rel))
         if not (p.startswith(fb.ROOT + os.sep) or rel in ap.jload(OPENED, [])) or not p.lower().endswith(VID + IMG) or not os.path.isfile(p): return self.reply({"error": "not found"}, 404)
+        if raw and look.current(rel): p = look.raw(rel)      # same picture without the colour, for the preview
         size = os.path.getsize(p); a, b, code = 0, size - 1, 200
         m = re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range", ""))
         if m and (m[1] or m[2]):
@@ -108,10 +111,17 @@ class App(BaseHTTPRequestHandler):
                 text = str(d["text"]).strip()[:2000]
                 if not text or d["file"] not in {f["file"] for f in files()}: raise ValueError
                 return self.reply(fb.add(d["file"], num("t", 86400), text, num("x", 1), num("y", 1)))
+            if act == "/api/ref":
+                if d["file"] != refs.NEW and d["file"] not in {f["file"] for f in files()}: raise ValueError
+                url, code = refs.tidy(str(d["url"])[:2000]); want = str(d.get("text", "")).strip()[:2000]
+                return self.reply(fb.add(d["file"], None, want or "이 느낌으로", ref=url, recipe=refs.recipe(code)))
             if act == "/api/open":
                 try: return self.reply({"file": choose()})
                 except (RuntimeError, ValueError, OSError, subprocess.SubprocessError): return self.reply({"error": "open"}, 500)
             if act == "/api/stop": ap.stop(); return self.reply({"ok": True})
+            if act == "/api/color":
+                if d["file"] not in {f["file"] for f in files()}: raise ValueError
+                return self.reply({"ok": ap.recolor(d["file"], look.clean(d["color"]))})
             if act in ("/api/apply", "/api/undo"):
                 if d["file"] not in {f["file"] for f in files()}: raise ValueError
                 return self.reply({"ok": (ap.start if act == "/api/apply" else ap.undo)(d["file"])})

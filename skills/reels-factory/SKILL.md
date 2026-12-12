@@ -90,6 +90,7 @@ description: 레퍼런스 릴스 하나의 스타일(컷 속도, 자막 모양·
 - "리뷰 페이지 열어줘" → `preview_start` 로 `review` 를 켠다(없으면 `python3 review/server.py`, http://localhost:5188).
 - "피드백 반영해줘" → `python3 review/feedback.py list` → 메모마다 `shot <id> <그림.jpg>` 로 장면을 **보고** → 고쳐서 같은 파일 이름으로 다시 만들기 → 확인한 것만 `done <id> "바뀐 내용"`. 자세한 것: `review/GUIDE.md`.
 - **새 릴스를 만들면** 만드는 스크립트를 `릴스작업/` 에 두고 `params.json` 과 `_게시/피드백/설정.json` 을 맞춰, 페이지의 바로 적용이 되게 한다(GUIDE 3장).
+- 페이지의 **색감 탭**에서 입힌 색은 `_게시/피드백/색감.json` 에 있다. 스크립트로 다시 만든 뒤에는 `python3 review/apply.py finish <파일>` 로 다시 입힌다. **레퍼런스 탭**에 붙인 주소는 `feedback.py list` 에 `레퍼런스:` 로 나온다(파일이 `새 릴스` 면 새로 만들기).
 
 ### 한 문장 + 단어 흩뿌리기
 `python3 scripts/word_scatter.py <in.mp4> <out.mp4> spec.json` — 위쪽 세리프 미완성 문장(정체·이탤릭 섞기) + 작은 단어가 문장 아래 한 자리에서 글자만 교체됨(`"word_swap": true`, x는 null=가운데, 사용자 선호). `"text_end"` 초부터 글자를 모두 없애고 깨끗한 화면으로 끝냄. `word_blink`=짧게 나왔다 사라짐, 둘 다 빼면 쌓여서 남음. 고정 한 컷 8~10초용. 예시 spec: `refs/한문장_단어흩뿌리기/example_spec.json`.
