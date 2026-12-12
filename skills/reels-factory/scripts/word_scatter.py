@@ -6,8 +6,9 @@ spec = {
   "head_y": 170, "head_size": 88, "head_gap": 1.12, "head_color": "#F4EFE3",
   "head_at": 0.0, "head_step": 0.12,                                # line-by-line appear
   "words": [["the quiet", 120, 720], ...],                          # text, x (left), y (top) on 1080x1920
-  "word_size": 40, "word_at": 1.2, "word_every": 0.8, "word_font": "Pretendard-SemiBold.otf"
-}
+  "word_size": 40, "word_at": 1.2, "word_every": 0.8, "word_font": "Pretendard-SemiBold.otf",
+  "word_blink": [[0, 0.1], [0.2, 0.3], [0.4, 0.95]]                 # optional: on-windows (s) after each word's start, then gone
+}                                                                   # without word_blink the words stay and pile up
 Fonts from reels-kit/assets/fonts. Output keeps the input length; silent stereo track added (music in the app).
 """
 import os, sys, json, subprocess
@@ -53,9 +54,11 @@ def run(src, out, spec):
     args = ["ffmpeg", "-v", "error", "-y", "-i", src]
     for p, _ in layers: args += ["-loop", "1", "-i", p]
     args += ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]
-    fc, last = [], "0:v"
+    fc, last, nh, blink = [], "0:v", len(spec["head"]), spec.get("word_blink")
     for k, (_, t) in enumerate(layers):
-        fc.append(f"[{last}][{k + 1}:v]overlay=0:0:shortest=1:enable='gte(t,{t:.2f})'[v{k}]"); last = f"v{k}"
+        on = f"gte(t,{t:.3f})"
+        if blink and k >= nh: on = "+".join(f"gte(t,{t + a:.3f})*lt(t,{t + b:.3f})" for a, b in blink)
+        fc.append(f"[{last}][{k + 1}:v]overlay=0:0:shortest=1:enable='{on}'[v{k}]"); last = f"v{k}"
     fc.append(f"[{last}]format=yuv420p[vo]")
     args += ["-filter_complex", ";".join(fc), "-map", "[vo]", "-map", f"{len(layers) + 1}:a", "-shortest",
              "-c:v", "libx264", "-crf", os.environ.get("WS_CRF", "14"), "-g", "10", "-pix_fmt", "yuv420p",
