@@ -37,6 +37,10 @@ get gugi/Gugi-Regular.ttf Gugi-Regular.ttf
 get stylish/Stylish-Regular.ttf Stylish-Regular.ttf
 get "hahmlet/Hahmlet%5Bwght%5D.ttf" Hahmlet.ttf
 get "caveat/Caveat%5Bwght%5D.ttf" Caveat.ttf
+get anton/Anton-Regular.ttf Anton-Regular.ttf
+get shadowsintolight/ShadowsIntoLight.ttf ShadowsIntoLight.ttf
+B="https://raw.githubusercontent.com/orioncactus/pretendard/main/packages/pretendard/dist/public/static"
+for w in SemiBold Bold Black; do get Pretendard-$w.otf Pretendard-$w.otf; done
 mkdir -p "$HOME/Library/Fonts" 2>/dev/null && cp -n "$D"/*.ttf "$HOME/Library/Fonts/" 2>/dev/null
 echo "폰트 $(ls "$D" | wc -l | tr -d ' ')개 준비됨: $D"
 [ -s "$D/SeoulHangangB.ttf" ] || echo "  (선택) 서울한강체 B: https://www.seoul.go.kr/seoul/font.do 에서 받아 SeoulHangangB.ttf 로 넣기. 없으면 프리텐다드로 대신"
