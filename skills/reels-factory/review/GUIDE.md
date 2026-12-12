@@ -78,6 +78,29 @@ python3 feedback.py done <id> "바뀐 내용 한 줄"  # 5. 확인한 것만 완
 - 색감과 새 자막은 어느 영상이나 바로 넣을 수 있다.
 - 이게 없으면 완성본에서 색감과 속도만 바로 바꿀 수 있다. 글자가 이미 영상에 구워졌기 때문이다.
 
+### 자막 문구 쓰는 법
+
+**순서**: 장면을 본다 → 주제를 한 단어로 정한다(예: rest) → 최근 잘된 게시물에서 틀을 고른다 → 화면에 보이는 것으로 채운다 → 규칙을 확인한다.
+
+**2026년 12월에 잘된 틀** (근거와 주소는 `trends.json`)
+
+| 틀 | 참고한 첫 문구 | 우리 영상에 쓰면 |
+|---|---|---|
+| 보이는 사실 하나 | This hotel has giraffes | This pool has a garden |
+| POV + 장면 | pov: you wake up at 3AM in Hong Kong and this is your hotel view | POV: your rest day looks like this |
+| 짧은 명령 | Prepare your PTO | Prepare your PTO for Nimman |
+| 다들 가지만 이건 빼먹는다 | When everyone visits Bali but skips... | When everyone visits Hong Kong but skips the night walk |
+| 시작한 이유와 계속하는 이유 + 바뀌는 단어 | You start yoga for the flexibility, but you stay with yoga for the | You *take* a rest day because you're tired, but you *take* another for (the quiet, no phone, ...) |
+
+**규칙**
+- 쉬운 영어, 한 줄 8단어 이하, 최대 4줄. 틀만 따르고 문장은 새로 쓴다.
+- 화면에서 보이거나 사용자가 알려 준 사실만 쓴다. 온도, 시간, 가격, 장소를 지어내지 않는다.
+- 감성적인 말, 명언, 건강 효과, 이모지는 쓰지 않는다.
+- 바뀌는 단어는 위 문장 뒤에 붙여 읽어도 말이 되어야 한다. 6~8개, 짧게, 화면에 있는 것 위주로.
+- 이미 문장이 있는 영상은 새 자막을 얹지 말고 그 문장을 바꾼다. 글씨체는 한 영상에 한 가지로 통일한다.
+- 얼굴과 주인공을 가리지 않는다. 마지막 2초쯤은 글자 없이 끝낸다.
+- 사용자가 "이 단어 빼고 이 주제로"라고 하면 문장만이 아니라 바뀌는 단어도 주제에 맞춘다.
+
 ## 4. 구조
 
 | 파일 | 하는 일 |
