@@ -30,6 +30,13 @@ WEEK = "월화수목금토일"
 # 완성본 화질 (2026-12-05 사용자 요청: 항상 가장 높은 화질). 인스타가 다시 압축하므로 원본은 넉넉하게.
 HQ_VIDEO = ["-c:v", "libx264", "-preset", "slow", "-crf", "16", "-profile:v", "high", "-level", "4.2",
             "-pix_fmt", "yuv420p", "-g", "60", "-bf", "2", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]
+def hq_video(crf=None):
+    """plan "crf": 뒤에서 색감을 한 번 더 입힐 영상은 4 로 두어 중간 손실을 거의 없앤다 (비트레이트가 커서 level 은 자동)."""
+    v = list(HQ_VIDEO)
+    if crf is not None: v[v.index("-crf") + 1] = str(crf); i = v.index("-level"); del v[i:i + 2]
+    return v
+
+
 HQ_AUDIO = ["-c:a", "aac", "-b:a", "256k", "-ar", "48000"]
 
 def deep_merge(a, b):
@@ -486,7 +493,7 @@ def main():
         filt.append("".join(mix) + f"amix=inputs={len(mix)}:normalize=0:duration=first,afade=t=out:st={TOTAL-0.8}:d=0.8,alimiter=limit=0.92[aout]")
         script = os.path.join(wd, "filter.txt"); open(script, "w").write(";\n".join(filt))
         subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-/filter_complex", script, "-map", "[vout]", "-map", "[aout]",
-                        "-t", f"{TOTAL}", *HQ_VIDEO,
+                        "-t", f"{TOTAL}", *hq_video(P.get("crf")),
                         *HQ_AUDIO, "-movflags", "+faststart", out], check=True)
         # 사용 기록
         lp = os.path.join(work_dir(footage), "library.json")

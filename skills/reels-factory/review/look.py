@@ -108,7 +108,7 @@ def render(file, st, sh):
                     graph += [f"[{i + 1}:v]{','.join(f_)}[s{i}]", f"[b{i}][s{i}]overlay={xy}:format=gbrp:shortest=1:enable='{on}'[b{i + 1}]"]
                 graph += [f"[b{len(caps)}]{','.join(end + ['format=yuv420p'])}[v]"]
             au = ["-an"] if not probe(s, "index", "a") else ["-c:a", "copy"] if st["speed"] == 1 else ["-af", f"atempo={st['speed']}", "-c:a", "aac", "-b:a", "192k"]
-            sh(["ffmpeg", "-v", "error", "-y", "-i", s, *extra, *(["-filter_complex", ";".join(graph), "-map", "[v]", "-map", "0:a?"] if caps else ["-vf", ",".join(vf + end + ["format=yuv420p"])]), *au, "-c:v", "libx264", "-crf", "13", "-g", "10",
+            sh(["ffmpeg", "-v", "error", "-y", "-i", s, *extra, *(["-filter_complex", ";".join(graph), "-map", "[v]", "-map", "0:a?"] if caps else ["-vf", ",".join(vf + end + ["format=yuv420p"])]), *au, "-c:v", "libx264", "-preset", "slow", "-crf", "10", "-g", "10",
                 "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", part])
         os.replace(part, o); put(file, {"color": c, "speed": st["speed"], "subs": caps, "sig": sig(o)})
     finally:
