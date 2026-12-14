@@ -27,6 +27,11 @@ LOOKS = {   # 목표 밝기, 대비(표준편차), 채도, 따뜻함(R/B 비율 
                    extra="curves=all='0/0 0.12/0.125 0.3/0.345 0.55/0.615 0.8/0.845 0.93/0.945 1/0.99',"
                          "vibrance=intensity=0.22,"
                          "huesaturation=colors=r:saturation=-0.2,huesaturation=colors=b+c:saturation=0.08:intensity=-0.03"),
+    # 샤모니 (2026-12-14 사용자 지정: 락블랑 캐러셀과 같은 영상미). 깊은 검정, 강한 대비, 낮은 채도, 올리브 초록, 차분한 파란 하늘, 또렷한 결. strength 0.8 로 쓴다.
+    "chamonix": dict(luma=0.48, std=0.27, sat=0.18, warm=1.0, vign=False,
+                   extra="curves=all='0/0.008 0.1/0.068 0.3/0.275 0.55/0.57 0.8/0.845 0.93/0.95 1/0.985',"
+                         "huesaturation=colors=g+y:saturation=-0.22:hue=-4:strength=1.3,huesaturation=colors=c+b:saturation=-0.12:hue=8,"
+                         "gradfun=1.2:16,unsharp=5:5:0.45:5:5:0"),
 }
 
 
