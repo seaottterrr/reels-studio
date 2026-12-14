@@ -46,8 +46,22 @@ def is_emoji(ch):
     return o >= 0x1F000 or 0x2600 <= o <= 0x27BF or 0x2B00 <= o <= 0x2BFF
 
 
+def flag_img(pair):
+    """국기(글자 두 개짜리 이모지)는 PIL 이 못 그려서 맥 이모지 글꼴 안의 그림을 바로 꺼낸다."""
+    import io
+    from fontTools.ttLib import TTCollection
+    st = TTCollection(EMOJI_FONT).fonts[0]["sbix"].strikes; g = st[max(st)].glyphs.get("_".join(f"u{ord(c):X}" for c in pair))
+    if g is None or not g.imageData: sys.exit(f"국기 이모지를 그릴 수 없어요: {pair}")
+    return Image.open(io.BytesIO(g.imageData)).convert("RGBA")
+
+
+def is_flag(ch): return 0x1F1E6 <= ord(ch) <= 0x1F1FF
+
+
 def emoji_img(ch, h):
     global _EF
+    if len(ch) == 2:
+        im = flag_img(ch); im = im.crop(im.getbbox()); return im.resize((max(1, int(im.width * h / im.height)), max(1, int(h))), Image.LANCZOS)
     _EF = _EF or ImageFont.truetype(EMOJI_FONT, 160)
     im = Image.new("RGBA", (200, 200), (0, 0, 0, 0))
     ImageDraw.Draw(im).text((10, 10), ch, font=_EF, embedded_color=True)
@@ -63,7 +77,8 @@ def text_img(text, f, fill, stroke=0, stroke_fill=None):
         if is_emoji(ch) or ch == "️":
             if ch == "️": continue
             if cur: runs.append(("t", cur)); cur = ""
-            runs.append(("e", ch))
+            if is_flag(ch) and runs and runs[-1][0] == "e" and len(runs[-1][1]) == 1 and is_flag(runs[-1][1]): runs[-1] = ("e", runs[-1][1] + ch)
+            else: runs.append(("e", ch))
         else: cur += ch
     if cur: runs.append(("t", cur))
     asc, desc = f.getmetrics(); H = asc + desc + stroke * 2; eh = int(f.size * 0.62)
@@ -451,7 +466,7 @@ def main():
             al.append(f"[a{i}]")
         filt.append("".join(v + a for v, a in zip(vl, al)) + f"concat=n={n}:v=1:a=1[vc][ac]")
         ci = n; inputs += ["-framerate", str(FPS), "-i", os.path.join(capdir, "%05d.png")]
-        filt.append(f"[vc][{ci}:v]overlay=0:0:eof_action=pass,format=yuv420p" + ("" if P.get("fade_out") is False else f",fade=t=out:st={TOTAL-0.4}:d=0.4") + "[vout]")   # plan "fade_out": false → 반복 재생용
+        filt.append(f"[vc][{ci}:v]overlay=0:0:eof_action=pass,format=yuv420p" + ("" if P.get("fade_out") is False else f",fade=t=out:st={TOTAL-0.4}:d=0.4") + ",setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709[vout]")   # plan "fade_out": false → 반복 재생용
         for i in sorted(top_idx, key=top_idx.get):            # 위 화면 영상들 (짧으면 반복)
             inputs += ["-stream_loop", "-1", "-ss", f"{cuts[i]['top']['ss']:.3f}", "-t", f"{cuts[i]['L']:.3f}", "-i", cuts[i]["top"]["path"]]
         mix = ["[ac]"]; nxt = ci + 1 + len(top_idx)
