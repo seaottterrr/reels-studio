@@ -1,9 +1,10 @@
 """Captions added in the review page. The page shows the very picture drawn here, so preview = result.
-One caption: {text, style, size, color, x, y, start, end, fx}. size = px on a 1080-wide frame, x/y = centre (0..1), end None = to the end."""
+One caption: {text, style, size, color, x, y, start, end, fx, font?}. font = a file from fonts.py, missing = the style's own. size = px on a 1080-wide frame, x/y = centre (0..1), end None = to the end."""
 import os, re
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
+import fonts
 
-FONTS = os.environ.get("REVIEW_FONTS") or os.path.expanduser("~/.claude/skills/reels-kit/assets/fonts")
+FONTS = fonts.DIR
 # style: (latin font, font for text with Hangul, all caps, box behind each line)
 STYLES = {"serif": ("InstrumentSerif-Regular.ttf", "GowunBatang-Bold.ttf", 0, 0), "sans": ("Pretendard-SemiBold.otf", "Pretendard-SemiBold.otf", 0, 0),
           "bold": ("Pretendard-Black.otf", "Pretendard-Black.otf", 0, 0), "box": ("Pretendard-Bold.otf", "Pretendard-Bold.otf", 0, 1),
@@ -20,13 +21,15 @@ def clean(s):
     color = str(s.get("color", "")); start = round(num("start", 0, 0, 36000), 2); end = None if s.get("end") is None else round(num("end", 0, 0, 36000), 2)
     if end is not None and end <= start + .1: end = round(start + 1, 2)
     return {"text": text, "style": s.get("style") if s.get("style") in STYLES else "sans", "size": round(num("size", 56, 20, 260)), "color": color if re.fullmatch(r"#[0-9a-fA-F]{6}", color) else "#ffffff",
-            "x": round(num("x", .5, 0, 1), 4), "y": round(num("y", .3, 0, 1), 4), "start": start, "end": end, "fx": s.get("fx") if s.get("fx") in FX else "none"}
+            "x": round(num("x", .5, 0, 1), 4), "y": round(num("y", .3, 0, 1), 4), "start": start, "end": end, "fx": s.get("fx") if s.get("fx") in FX else "none",
+            **({"font": s["font"]} if fonts.have(s.get("font")) else {})}
 
 
 def draw(s):
     """The caption alone, cropped, on a 1080-wide scale."""
     latin, hangul, caps, box = STYLES[s["style"]]; ko = bool(re.search("[ㄱ-힣]", s["text"])); size = s["size"]
-    reg = ImageFont.truetype(f"{FONTS}/{hangul if ko else latin}", size); ita = ImageFont.truetype(f"{FONTS}/{ITALIC}", size) if s["style"] == "serif" and not ko else reg
+    name = s["font"] if s.get("font") and fonts.fits(s["font"], s["text"]) else hangul if ko else latin
+    reg = ImageFont.truetype(f"{FONTS}/{name}", size); ita = ImageFont.truetype(f"{FONTS}/{ITALIC}", size) if name == "InstrumentSerif-Regular.ttf" else reg
     text = s["text"].upper() if caps else s["text"]; lines = []
     for raw in text.split("\n"):      # *words* = italic in the serif style; long lines wrap
         words, it = [], False

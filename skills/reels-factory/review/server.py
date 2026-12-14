@@ -3,7 +3,7 @@ python3 server.py [port]   (REVIEW_ROOT = folder of finished videos)"""
 import os, sys, io, json, base64, mimetypes, re, subprocess, threading
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
-import feedback as fb, apply as ap, look, refs, subs, suggest, post, style
+import feedback as fb, apply as ap, look, refs, subs, suggest, post, style, fonts
 
 HERE = os.path.dirname(os.path.abspath(__file__)); PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 5188
 VID, IMG = (".mp4", ".mov"), (".jpg", ".jpeg", ".png")
@@ -35,7 +35,7 @@ def files():
     made = ap.jload(style.STORE, {})
     for f in out: f["edit"] = made.get(f["file"])
     for f in out: f["post"] = post.get(f["file"], caps)
-    for f in out: b = ap.build_of(f["file"]); f["full"] = bool(b); f["text"] = ap.jload(ap.params_of(b), {}).get("text") if b else None; v = ap.versions(f["file"]); f["undo"] = len(v); f["old"] = v[-1] if v else ""
+    for f in out: b = ap.build_of(f["file"]); f["full"] = bool(b); P = ap.jload(ap.params_of(b), {}) if b else {}; f["text"] = P.get("text"); f["fonts"] = P.get("fonts") or {}; v = ap.versions(f["file"]); f["undo"] = len(v); f["old"] = v[-1] if v else ""
     return out
 
 
@@ -77,7 +77,7 @@ class App(BaseHTTPRequestHandler):
         if not self.ok_host(): return
         u = urlparse(self.path); path = u.path
         if path == "/": return self.reply(open(f"{HERE}/index.html", "rb").read(), ctype="text/html; charset=utf-8")
-        if path == "/api/state": return self.reply({"files": files(), "notes": fb.load(), "job": ap.status()})
+        if path == "/api/state": return self.reply({"files": files(), "notes": fb.load(), "job": ap.status(), "fonts": fonts.listing()})
         if path == "/media": q = parse_qs(u.query); return self.media(q.get("f", [""])[0], "raw" in q, "old" in q)
         self.reply({"error": "not found"}, 404)
 
@@ -133,7 +133,7 @@ class App(BaseHTTPRequestHandler):
                 im = subs.draw(subs.clean(d)); b = io.BytesIO(); im.save(b, "PNG"); return self.reply({"w": im.width, "h": im.height, "png": base64.b64encode(b.getvalue()).decode()})
             if act in ("/api/subs", "/api/text", "/api/suggest"):
                 if d["file"] not in {f["file"] for f in files()}: raise ValueError
-                ok = ap.resub(d["file"], [subs.clean(x) for x in d["subs"][:30]]) if act == "/api/subs" else ap.retext(d["file"], dict(d["text"])) if act == "/api/text" else suggest.start(d["file"], str(d.get("want", ""))[:300])
+                ok = ap.resub(d["file"], [subs.clean(x) for x in d["subs"][:30]]) if act == "/api/subs" else ap.retext(d["file"], dict(d["text"]), dict(d.get("fonts") or {})) if act == "/api/text" else suggest.start(d["file"], str(d.get("want", ""))[:300])
                 return self.reply({"ok": ok})
             if act in ("/api/post", "/api/write", "/api/export"):
                 if d["file"] not in {f["file"] for f in files()}: raise ValueError

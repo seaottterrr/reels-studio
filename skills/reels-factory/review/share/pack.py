@@ -2,7 +2,7 @@
 import os, sys, json, shutil, subprocess, tempfile, urllib.request as u
 
 HERE = os.path.dirname(os.path.abspath(__file__)); APP = os.path.dirname(HERE); FONTS = os.path.expanduser("~/.claude/skills/reels-kit/assets/fonts")
-CODE = ("apply.py", "feedback.py", "look.py", "post.py", "refs.py", "server.py", "style.py", "subs.py", "suggest.py", "talk.py", "index.html", "trends.json", "GUIDE.md")
+CODE = ("apply.py", "feedback.py", "look.py", "post.py", "refs.py", "server.py", "style.py", "subs.py", "suggest.py", "talk.py", "index.html", "fonts.py", "trends.json", "GUIDE.md")
 OFL = "https://raw.githubusercontent.com/google/fonts/main/ofl/%s/OFL.txt"
 FONT = {"anton": ["Anton-Regular.ttf"], "shadowsintolight": ["ShadowsIntoLight.ttf"], "instrumentserif": ["InstrumentSerif-Regular.ttf", "InstrumentSerif-Italic.ttf"], "gowunbatang": ["GowunBatang-Bold.ttf"], "nanumpenscript": ["NanumPenScript-Regular.ttf"], "orbit": ["Orbit-Regular.ttf"],
         "pretendard": ["Pretendard-SemiBold.otf", "Pretendard-Bold.otf", "Pretendard-Black.otf"]}

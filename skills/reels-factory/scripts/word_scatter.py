@@ -27,8 +27,8 @@ def shadowed(layer, blur=6, alpha=0.55):
 
 
 def head_pngs(spec, tmp):
-    reg = ImageFont.truetype(f"{FD}/InstrumentSerif-Regular.ttf", spec.get("head_size", 88))
-    ita = ImageFont.truetype(f"{FD}/InstrumentSerif-Italic.ttf", spec.get("head_size", 88))
+    name = spec.get("head_font", "InstrumentSerif-Regular.ttf"); reg = ImageFont.truetype(f"{FD}/{name}", spec.get("head_size", 88))
+    ita = ImageFont.truetype(f"{FD}/InstrumentSerif-Italic.ttf", spec.get("head_size", 88)) if name == "InstrumentSerif-Regular.ttf" else reg
     col = spec.get("head_color", "#F4EFE3"); y = spec.get("head_y", 170)
     step = spec.get("head_size", 88) * spec.get("head_gap", 1.12); out = []
     for i, line in enumerate(spec["head"]):

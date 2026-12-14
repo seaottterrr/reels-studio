@@ -108,6 +108,15 @@ iframe { display:block; width:100%; max-width:400px; height:620px; border:0; bor
 @media (max-width:819px) { body.color .left { position:sticky; top:0; z-index:2; background:var(--bg); padding:8px 0; } body.color .stage video, body.color .stage img { max-height:38vh; } body.color .left .hint { display:none; } }
 .chips { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 12px; }
 .chips button { font-size:13px; padding:4px 10px; min-height:34px; border-radius:17px; }
+.fbtn { width:100%; display:flex; justify-content:space-between; align-items:center; gap:10px; text-align:left; }
+.fbtn::after { content:"바꾸기"; color:var(--dim); font-size:13px; flex:none; } .fbtn[aria-expanded=true]::after { content:"닫기"; }
+.fonts { max-height:340px; overflow-y:auto; margin-top:8px; padding:0 10px 10px; border:1px solid var(--line); border-radius:8px; }
+.fonts h3 { font-size:13px; font-weight:600; color:var(--dim); margin:12px 0 6px; }
+.fgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:6px; }
+.fgrid button { padding:8px 10px; text-align:left; min-height:64px; display:flex; flex-direction:column; justify-content:space-between; gap:4px; overflow:hidden; }
+.fgrid button[aria-pressed=true] { background:var(--line); border-color:var(--accent); }
+.fgrid img { height:66px; margin:-16px 0 -16px -17px; align-self:flex-start; max-width:none; display:block; pointer-events:none; }
+.fgrid small { color:var(--dim); font-size:12.5px; }
 h2 { font-size:16px; margin:26px 0 10px; }
 ul { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
 li { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
@@ -193,7 +202,8 @@ li.done .txt { color:var(--dim); }
         <textarea id="stext" aria-label="자막 글자" style="margin-top:14px" placeholder="화면에 보일 글자"></textarea>
         <p class="hint" style="margin-top:4px">화면의 글자를 끌어서 옮겨요. 세리프에서 *단어* 처럼 쓰면 기울어져요.</p>
         <div class="f">
-          <span>글씨</span><div class="chips" id="sst"></div>
+          <span>모양</span><div class="chips" id="sst"></div>
+          <span>글씨체</span><div id="sfont"></div>
           <span>크기</span><input type="range" id="ssz" min="24" max="200" aria-label="크기">
           <span>색</span><div class="chips sw" id="sco"></div>
           <span>나타남</span><div class="chips" id="sfx"></div>
@@ -272,7 +282,7 @@ async function refresh() {
   let s; try { s = await api('state'); } catch { say('리뷰 페이지가 꺼져 있어요. 클로드에게 "리뷰 페이지 열어줘"라고 말해 주세요.', true); return; }
   showJob(s.job); delete s.job;
   const now = JSON.stringify(s); if (now === sig) { reveal(); return; } sig = now;
-  files = s.files; notes = s.notes; fillPick();
+  files = s.files; notes = s.notes; faces = s.fonts || []; fillPick();
   const want = cur ? cur.file : decodeURIComponent(location.hash.slice(1));
   const f = files.find(f => f.file === want) || files.slice().sort((a, b) => b.v - a.v).find(f => f.kind === 'video') || files[0];
   if (f && (!cur || f.file !== cur.file || f.v !== cur.v)) show(f, cur && f.file === cur.file); else if (f) { const o = cur.old; cur = f; if (o !== f.old) setView(); }
@@ -444,7 +454,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setTab(
 const ST = [['serif', '세리프'], ['sans', '깔끔'], ['bold', '굵게'], ['box', '상자'], ['anton', '큰 제목'], ['hand', '손글씨']], SW = ['#ffffff', '#f4efe3', '#f6e27a', '#7fd6c2', '#111111'], FXS = [['none', '바로'], ['fade', '서서히'], ['pop', '톡']];
 const SIZE = { serif: 84, sans: 54, bold: 60, box: 50, anton: 120, hand: 80 };
 let caps = [], sel = -1, capDirty = false, textDirty = false, postDirty = false, isig = '', osig = '';
-const pics = new Map(), capKey = c => JSON.stringify([c.text, c.style, c.size, c.color]);
+const pics = new Map(), capKey = c => JSON.stringify([c.text, c.style, c.size, c.color, c.font]);
 async function capPic(c) { const k = capKey(c); if (!pics.has(k)) { if (pics.size > 300) pics.clear(); pics.set(k, api('subpic', c).catch(() => { pics.delete(k); return null; })); } return pics.get(k); }
 function syncCaps() { if (!cur || capDirty) { drawSub(); return; } if (JSON.stringify(caps) !== JSON.stringify(cur.subs)) { caps = cur.subs.map(c => ({ ...c })); if (sel >= caps.length) sel = -1; drawCaps(); } drawSub(); }
 let capRun = 0;
@@ -469,20 +479,41 @@ function timeCaps() {
     kids[i].style.opacity = !on && i === sel && tab === 'sub' ? .35 : o; kids[i].style.pointerEvents = on || i === sel ? '' : 'none'; }
 }
 const span = c => c.start <= 0 && c.end == null ? '내내' : `${(+c.start).toFixed(1)}초 ~ ${c.end == null ? '끝' : (+c.end).toFixed(1) + '초'}`;
+// ---------- typefaces: every sample is drawn by the server with the caption's own words ----------
+let faces = [], fopen = '';
+const KO = /[\u3131-\u318e\uac00-\ud7a3]/, ORIGIN = { serif: 'InstrumentSerif-Regular.ttf', sans: 'Pretendard-SemiBold.otf', bold: 'Pretendard-Black.otf', box: 'Pretendard-Bold.otf', anton: 'Anton-Regular.ttf', hand: 'ShadowsIntoLight.ttf' }, ORIGIN_KO = { serif: 'GowunBatang-Bold.ttf', anton: 'Pretendard-Black.otf', hand: 'NanumPenScript-Regular.ttf' };
+const faceOf = c => { const ko = KO.test(c.text), f = faces.find(x => x.f === c.font); return f && (f.ko || !ko) ? f.f : ko && ORIGIN_KO[c.style] || ORIGIN[c.style]; };
+function fontPick(box, id, text, now, pick) {      // id: which picker is open. The list is only rebuilt when something in it changed, so scrolling stays put
+  const ko = KO.test(text), open = fopen === id, word = (text.split('\n').find(l => l.trim()) || '').replace(/\*/g, '').trim().slice(0, 14) || '글씨 Aa', sig = JSON.stringify([id, open, now, open && word, ko, faces.length]);
+  if (box.dataset.sig === sig) return; const old = box.querySelector('.fonts'), top = old ? old.scrollTop : 0; box.dataset.sig = sig;
+  const b = document.createElement('button'), f = faces.find(x => x.f === now); b.className = 'fbtn'; b.textContent = f ? f.name : '글씨체 고르기'; b.setAttribute('aria-expanded', open); b.onclick = () => { fopen = open ? '' : id; drawSub(); }; box.replaceChildren(b); if (!open) return;
+  const list = document.createElement('div'); list.className = 'fonts'; const can = faces.filter(x => x.ko || !ko);
+  for (const g of [...new Set(can.map(x => x.group))]) {
+    const h = document.createElement('h3'), grid = document.createElement('div'); h.textContent = g; grid.className = 'fgrid';
+    for (const x of can.filter(x => x.group === g)) { const t = document.createElement('button'), i = new Image(), m = document.createElement('small'); i.alt = ''; m.textContent = x.name + (x.ko ? '' : ' (영문)'); t.append(i, m); t.setAttribute('aria-pressed', x.f === now); t.onclick = () => pick(x.f); grid.append(t);
+      capPic({ text: word, style: 'sans', size: 56, color: '#ffffff', font: x.f }).then(p => { if (p) i.src = 'data:image/png;base64,' + p.png; }); }
+    list.append(h, grid);
+  }
+  if (ko && can.length < faces.length) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = '글자에 한글이 있어서 영문만 되는 글씨체는 뺐어요.'; list.append(p); }
+  box.append(list); list.scrollTop = top;
+}
 function pressed(box, list, v) { [...$(box).children].forEach((b, i) => b.setAttribute('aria-pressed', list[i] === v)); }
 function drawSub() {
   if (!cur || tab !== 'sub') return; const busy = job.state === 'running', c = caps[sel];
   $('scnt').textContent = caps.length ? `넣을 자막 ${caps.length}개` : '넣은 자막이 없어요'; $('suggest').disabled = busy;
   $('slist').replaceChildren(...caps.map((c, i) => { const b = document.createElement('button'), m = document.createElement('small'); b.className = 'capbtn'; b.setAttribute('aria-pressed', i === sel); m.textContent = isVid() ? span(c) : '사진'; b.append(c.text || '(글자를 써 주세요)', m); b.onclick = () => pickCap(i); return b; }));
   $('sed').hidden = !c; if (c) {
-    if ($('stext') !== document.activeElement || $('stext').dataset.i !== String(sel)) $('stext').value = c.text; $('stext').dataset.i = sel; $('ssz').value = c.size; pressed('sst', ST.map(x => x[0]), c.style); pressed('sco', SW, c.color); pressed('sfx', FXS.map(x => x[0]), c.fx);
+    if ($('stext') !== document.activeElement || $('stext').dataset.i !== String(sel)) $('stext').value = c.text; $('stext').dataset.i = sel; $('ssz').value = c.size; pressed('sst', ST.map(x => x[0]), c.style); fontPick($('sfont'), 'cap', c.text, faceOf(c), f => setCap({ font: f })); pressed('sco', SW, c.color); pressed('sfx', FXS.map(x => x[0]), c.fx);
     if (document.activeElement !== $('sa')) $('sa').value = c.start; if (document.activeElement !== $('sz')) $('sz').value = c.end ?? ''; $('stm').hidden = $('stm').previousElementSibling.hidden = $('sfx').hidden = $('sfx').previousElementSibling.hidden = !isVid();
   }
   const ok = caps.every(c => c.text.trim()), diff = JSON.stringify(caps) !== JSON.stringify(cur.subs); $('subgo').disabled = busy || !diff || !ok; $('subgo').textContent = !caps.length && cur.subs.length ? '자막 모두 빼고 저장' : '자막 저장';
   const d = cur.ideas, k = JSON.stringify([cur.file, d]); if (k !== isig) { isig = k; $('see').textContent = d ? `${d.see} (${d.at} 추천)` : '클로드가 장면을 보고, 요즘 잘된 비슷한 릴스를 찾아 추천해요. 1분쯤 걸려요.'; $('suggest').textContent = d ? '다른 문구 추천받기' : '영상 보고 문구 추천받기'; $('ideas').replaceChildren(...(d ? d.list : []).map(idea)); }
-  const o = cur.text, q = JSON.stringify([cur.file, o]); $('orig').hidden = !o; $('burnt').textContent = o || !isVid() ? '' : '영상에 이미 박혀 있는 글자는 여기서 지울 수 없어요. 새 자막은 그 위에 얹혀요.';
-  if (o && q !== osig && !textDirty) { osig = q; $('otext').replaceChildren(...Object.entries(o).flatMap(([k, v]) => { const l = document.createElement('label'), t = document.createElement('textarea'); l.className = 'lab'; l.textContent = { head: '위쪽 문장 (*단어* 는 기울임)', words: '바뀌는 단어 (한 줄에 하나)' }[k] || k; t.value = v; t.dataset.k = k; t.rows = Math.min(9, v.split('\n').length + 1); t.oninput = () => { textDirty = true; drawSub(); }; l.append(t); t.style.marginTop = '6px'; return [l]; })); }
-  if (o) $('textgo').disabled = busy || ![...$('otext').querySelectorAll('textarea')].some(t => t.value.trim() !== o[t.dataset.k]);
+  const o = cur.text, q = JSON.stringify([cur.file, o, cur.fonts]); $('orig').hidden = !o; $('burnt').textContent = o || !isVid() ? '' : '영상에 이미 박혀 있는 글자는 여기서 지울 수 없어요. 새 자막은 그 위에 얹혀요.';
+  if (o && q !== osig && !textDirty) { osig = q; $('otext').replaceChildren(...Object.entries(o).flatMap(([k, v]) => { const l = document.createElement('label'), t = document.createElement('textarea'); l.className = 'lab'; l.textContent = { head: '위쪽 문장 (*단어* 는 기울임)', lines: '화면 글자 (한 줄에 하나)', words: '바뀌는 단어 (한 줄에 하나)' }[k] || k; t.value = v; t.dataset.k = k; t.rows = Math.min(9, v.split('\n').length + 1); t.oninput = () => { textDirty = true; drawSub(); }; l.append(t); t.style.marginTop = '6px'; if (!cur.fonts[k]) return [l]; const p = document.createElement('div'); p.className = 'ofont'; p.dataset.k = k; p.dataset.f = cur.fonts[k]; p.style.margin = '6px 0 12px'; return [l, p]; })); }
+  if (o) {
+    const ps = [...$('otext').querySelectorAll('.ofont')]; ps.forEach(p => fontPick(p, 'o-' + p.dataset.k, [...$('otext').querySelectorAll('textarea')].find(t => t.dataset.k === p.dataset.k).value, p.dataset.f, f => { p.dataset.f = f; textDirty = true; drawSub(); }));
+    $('textgo').disabled = busy || !([...$('otext').querySelectorAll('textarea')].some(t => t.value.trim() !== o[t.dataset.k]) || ps.some(p => p.dataset.f !== cur.fonts[p.dataset.k]));
+  }
 }
 function idea(x) {
   const li = document.createElement('li'), mk = (t, c, v) => { const e = document.createElement(t); e.className = c; e.textContent = v; li.append(e); return e; }; li.className = 'idea';
@@ -494,7 +525,7 @@ function addCap(c) { caps.push({ text: '', style: 'sans', size: SIZE.sans, color
 function pickCap(i) { sel = i; const c = caps[i]; if (isVid() && c && (vid.currentTime < c.start || (c.end != null && vid.currentTime >= c.end))) { vid.pause(); vid.currentTime = c.start + .05; } drawCaps(); drawSub(); }
 let ct = 0; function setCap(p) { if (!caps[sel]) return; Object.assign(caps[sel], p); capDirty = true; drawSub(); clearTimeout(ct); ct = setTimeout(drawCaps, 60); }
 const chip = (box, list, fn) => $(box).append(...list.map(([k, n]) => { const b = document.createElement('button'); if (n) b.textContent = n; else { b.style.background = k; b.setAttribute('aria-label', '색 ' + k); } b.onclick = () => fn(k); return b; }));
-chip('sst', ST, k => setCap({ style: k, size: Math.round(caps[sel].size * SIZE[k] / SIZE[caps[sel].style]) })); chip('sco', SW.map(c => [c]), k => setCap({ color: k })); chip('sfx', FXS, k => setCap({ fx: k }));
+chip('sst', ST, k => setCap({ style: k, font: undefined, size: Math.round(caps[sel].size * SIZE[k] / SIZE[caps[sel].style]) })); chip('sco', SW.map(c => [c]), k => setCap({ color: k })); chip('sfx', FXS, k => setCap({ fx: k }));
 $('stext').oninput = () => setCap({ text: $('stext').value }); $('ssz').oninput = () => setCap({ size: +$('ssz').value });
 $('sa').onchange = () => setCap({ start: Math.max(0, +$('sa').value || 0) }); $('sz').onchange = () => setCap({ end: $('sz').value === '' ? null : Math.max((caps[sel].start || 0) + .2, +$('sz').value) });
 $('stm').querySelectorAll('button').forEach(b => b.onclick = () => { const t = +vid.currentTime.toFixed(1), c = caps[sel]; setCap(b.dataset.t === 'all' ? { start: 0, end: null } : b.dataset.t === 'a' ? { start: t, end: c.end != null && c.end <= t ? null : c.end } : { end: Math.max(t, c.start + .2) }); });
@@ -502,7 +533,7 @@ $('sadd').onclick = () => { addCap({}); $('stext').focus(); };
 $('sdel').onclick = () => { caps.splice(sel, 1); sel = -1; capDirty = true; drawCaps(); drawSub(); };
 async function go(path, body, b) { b.disabled = true; vid.pause(); try { const r = await api(path, { file: cur.file, ...body }); if (!r.ok) throw 0; was = 'running'; say(''); } catch { say('시작하지 못했어요. 다른 작업이 끝난 뒤 다시 눌러 주세요.', true); } await refresh(); drawSub(); }
 $('subgo').onclick = () => { pend = isVid() && caps[sel] ? caps[sel].start + .5 : null; go('subs', { subs: caps }, $('subgo')); };
-$('textgo').onclick = () => { pend = null; go('text', { text: Object.fromEntries([...$('otext').querySelectorAll('textarea')].map(t => [t.dataset.k, t.value])) }, $('textgo')); };
+$('textgo').onclick = () => { pend = null; go('text', { text: Object.fromEntries([...$('otext').querySelectorAll('textarea')].map(t => [t.dataset.k, t.value])), fonts: Object.fromEntries([...$('otext').querySelectorAll('.ofont')].map(p => [p.dataset.k, p.dataset.f])) }, $('textgo')); };
 $('suggest').onclick = () => go('suggest', { want: $('feel').value }, $('suggest'));
 
 // ---------- style edit: always makes a new file; the preview picture is drawn by the same code as the result ----------

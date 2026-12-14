@@ -6,7 +6,7 @@ A video can be fully edited when <ROOT>/피드백/설정.json maps it to its bui
   {"몽타주/x.mp4": "/abs/path/build.py"}   build.py reads params.json beside it and writes the same file.
 Other videos: only colour and speed, done from a kept original (look.py)."""
 import os, re, json, time, shutil, signal, subprocess, threading
-import feedback as fb, look
+import feedback as fb, look, fonts
 
 DIR = os.path.join(fb.ROOT, "피드백"); BUILDS = os.path.join(DIR, "설정.json"); OLD = os.path.join(DIR, "이전버전")
 CLAUDE = os.environ.get("REVIEW_CLAUDE") or shutil.which("claude") or os.path.expanduser("~/.local/bin/claude")
@@ -237,12 +237,13 @@ def recolor(file, color): return run_job(file, "color", "색감 입히는 중", 
 def resub(file, subs): return run_job(file, "sub", "자막 넣는 중", lambda st: look.render(file, {**st, "subs": subs}, sh))
 
 
-def retext(file, text):
-    """Text that the build script itself draws (params.json "text")."""
+def retext(file, text, faces={}):
+    """Text that the build script itself draws (params.json "text"), and its typefaces (params.json "fonts": {text key: file})."""
     b = build_of(file); P = jload(params_of(b), {}) if b else {}
     if not P.get("text"): return False
     new = {k: str(text.get(k, v))[:1500].strip() for k, v in P["text"].items()}
-    return run_job(file, "text", "글자 바꿔 다시 만드는 중", lambda st: (jsave(params_of(b), {**P, "text": new}), rebuild(file, st)))
+    f = {k: next((x for x in (faces.get(k), v) if fonts.fits(x, new.get(k, ""))), "Pretendard-Black.otf") for k, v in (P.get("fonts") or {}).items()}
+    return run_job(file, "text", "글자 바꿔 다시 만드는 중", lambda st: (jsave(params_of(b), {**P, "text": new, **({"fonts": f} if f else {})}), rebuild(file, st)))
 
 
 def start(file):
